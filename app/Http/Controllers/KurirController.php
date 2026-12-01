@@ -184,6 +184,12 @@ class KurirController extends Controller
                 ->withErrors(['foto' => 'Bukti serah terima sudah dikirim dan tidak dapat diubah.']);
         }
 
+        if ($pengiriman->status !== StatusPengiriman::Berangkat) {
+            throw ValidationException::withMessages([
+                'foto' => 'Bukti serah terima hanya bisa diunggah setelah kurir berangkat dari dapur.',
+            ]);
+        }
+
         $data = $request->validate([
             'foto' => ['required', 'image', 'max:4096'],
             'penerima' => ['required', 'string', 'max:100'],
