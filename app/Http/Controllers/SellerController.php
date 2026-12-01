@@ -250,6 +250,21 @@ class SellerController extends Controller
         }
 
         $milestone = StatusMilestone::from($data['status']);
+        $urutan = collect(StatusMilestone::cases())->pluck('value')->all();
+        $sudah = $pesanan->milestoneDapur()->pluck('status')->map(fn ($item) => $item->value)->all();
+
+        if (! in_array($milestone->value, $sudah, true)) {
+            $berikutnya = collect($urutan)->first(
+                fn (string $status) => ! in_array($status, $sudah, true)
+            );
+
+            if ($berikutnya !== null && $milestone->value !== $berikutnya) {
+                throw ValidationException::withMessages([
+                    'status' => 'Milestone harus berurutan. Berikutnya: '.StatusMilestone::from($berikutnya)->label().'.',
+                ]);
+            }
+        }
+
         $statusBaru = match ($milestone) {
             StatusMilestone::Dikonfirmasi => StatusPesanan::Dikonfirmasi,
             StatusMilestone::SiapKirim => StatusPesanan::SiapKirim,

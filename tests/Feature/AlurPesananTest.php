@@ -76,6 +76,10 @@ class AlurPesananTest extends TestCase
             ->assertRedirect(route('seller.pesanan.detail', $pesanan));
         $this->assertSame(StatusPesanan::Dikonfirmasi, $pesanan->refresh()->status);
 
+        $this->post(route('seller.milestone.store', $pesanan), ['status' => 'belanja'])
+            ->assertRedirect(route('seller.milestone', $pesanan));
+        $this->assertSame(StatusPesanan::Diproses, $pesanan->refresh()->status);
+
         $this->post(route('seller.milestone.store', $pesanan), ['status' => 'memasak'])
             ->assertRedirect(route('seller.milestone', $pesanan));
         $this->assertSame(StatusPesanan::Diproses, $pesanan->refresh()->status);
