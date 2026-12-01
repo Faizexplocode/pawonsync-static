@@ -167,6 +167,14 @@ class BuyerController extends Controller
             return back()->withErrors(['keranjang' => 'Item tidak ditemukan di keranjang.']);
         }
 
+        $min = (int) config('katalog.min_porsi', 30);
+
+        if ($data['qty'] < $min) {
+            throw ValidationException::withMessages([
+                'qty' => 'Minimal pemesanan '.$min.' porsi.',
+            ]);
+        }
+
         $cart['items'][$data['key']]['qty'] = $data['qty'];
         $request->session()->put('keranjang', $cart);
 
@@ -233,27 +241,40 @@ class BuyerController extends Controller
         $sellerId = (int) $cart['seller_id'];
         $porsi = (int) collect($items)->sum('qty');
         $total = (float) collect($items)->sum('subtotal');
+        $min = (int) config('katalog.min_porsi', 30);
 
-        $kapasitas = KalenderKapasitas::query()
-            ->where('seller_id', $sellerId)
-            ->whereDate('tanggal', $data['tanggal_acara'])
-            ->first();
-
-        if ($kapasitas === null) {
-            $kapasitas = KalenderKapasitas::create([
-                'seller_id' => $sellerId,
-                'tanggal' => $data['tanggal_acara'],
-                'kapasitas_maks' => 200,
-            ]);
+        foreach ($items as $item) {
+            if ($item['qty'] < $min) {
+                throw ValidationException::withMessages([
+                    'keranjang' => $item['menu_nama'].' minimal '.$min.' porsi per item.',
+                ]);
+            }
         }
 
-        if ($kapasitas->sisa() < $porsi) {
-            throw ValidationException::withMessages([
-                'tanggal_acara' => 'Kapasitas dapur pada tanggal tersebut tidak mencukupi. Sisa '.$kapasitas->sisa().' porsi.',
-            ]);
-        }
+        $pesanan = DB::transaction(function () use ($data, $items, $buyer, $sellerId, $porsi, $total) {
+            $kapasitas = KalenderKapasitas::query()
+                ->where('seller_id', $sellerId)
+                ->whereDate('tanggal', $data['tanggal_acara'])
+                ->lockForUpdate()
+                ->first();
 
-        $pesanan = DB::transaction(function () use ($data, $items, $buyer, $sellerId, $porsi, $total, $kapasitas) {
+            if ($kapasitas === null) {
+                $kapasitas = KalenderKapasitas::query()->createOrFirst(
+                    ['seller_id' => $sellerId, 'tanggal' => $data['tanggal_acara']],
+                    ['kapasitas_maks' => 200],
+                );
+
+                $kapasitas = KalenderKapasitas::query()
+                    ->whereKey($kapasitas->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+            }
+
+            if ($kapasitas->sisa() < $porsi) {
+                throw ValidationException::withMessages([
+                    'tanggal_acara' => 'Kapasitas dapur pada tanggal tersebut tidak mencukupi. Sisa '.$kapasitas->sisa().' porsi.',
+                ]);
+            }
             $pesanan = Pesanan::create([
                 'buyer_id' => $buyer->id,
                 'seller_id' => $sellerId,

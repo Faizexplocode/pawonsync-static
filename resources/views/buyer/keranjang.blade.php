@@ -48,7 +48,7 @@
                             @csrf
                             @method('PATCH')
                             <input type="hidden" name="key" value="{{ $item['key'] }}" />
-                            <x-qty-stepper :value="$item['qty']" :submit-on-change="true" />
+                            <x-qty-stepper :value="$item['qty']" :min="config('katalog.min_porsi', 30)" :submit-on-change="true" />
                             <span class="tabular text-[15px] font-semibold text-forest">Rp {{ number_format($item['subtotal'], 0, ',', '.') }}</span>
                         </form>
                     </section>
