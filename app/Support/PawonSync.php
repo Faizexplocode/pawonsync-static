@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\StatusPesanan;
 use App\Models\KalenderKapasitas;
 use App\Models\MenuKatering;
 use App\Models\Notifikasi;
@@ -257,13 +258,29 @@ class PawonSync
 
         $status = $order->status;
         $milestones = $order->milestoneDapur->pluck('status')->map(fn ($item) => $item->value)->all();
-        $progress = $status->progress();
+
+        $sudahDikonfirmasi = in_array($status, [
+            StatusPesanan::Dikonfirmasi,
+            StatusPesanan::Diproses,
+            StatusPesanan::SiapKirim,
+            StatusPesanan::Dikirim,
+            StatusPesanan::Selesai,
+        ], true);
+
+        $sedangDimasak = in_array($status, [
+            StatusPesanan::Diproses,
+            StatusPesanan::SiapKirim,
+            StatusPesanan::Dikirim,
+            StatusPesanan::Selesai,
+        ], true);
+
+        $kurirBerangkat = in_array($order->pengiriman?->status?->value, ['berangkat', 'tiba'], true);
 
         return [
-            ['Pesanan dikonfirmasi', 'Seller menerima pesanan', in_array('dikonfirmasi', $milestones, true) || $progress >= 1],
-            ['Sedang dimasak', 'Dapur menyiapkan '.$order->jumlah_porsi.' porsi', in_array('memasak', $milestones, true) || $progress >= 2],
-            ['Pengiriman', 'Kurir menuju '.$order->judul(), $progress >= 4 || $order->pengiriman?->status?->value === 'tiba'],
-            ['Selesai', 'Pesanan diterima di venue', $status->value === 'selesai'],
+            ['Pesanan dikonfirmasi', 'Seller menerima pesanan', in_array('dikonfirmasi', $milestones, true) || $sudahDikonfirmasi],
+            ['Sedang dimasak', 'Dapur menyiapkan '.$order->jumlah_porsi.' porsi', in_array('memasak', $milestones, true) || $sedangDimasak],
+            ['Pengiriman', 'Kurir menuju '.$order->judul(), $kurirBerangkat || in_array($status, [StatusPesanan::Dikirim, StatusPesanan::Selesai], true)],
+            ['Selesai', 'Pesanan diterima di venue', $status === StatusPesanan::Selesai],
         ];
     }
 
