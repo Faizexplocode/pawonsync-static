@@ -34,9 +34,8 @@
                 <div class="flex items-center justify-between gap-2">
                     <x-badge color="green">Aktif</x-badge>
                     <div class="flex items-center gap-1.5">
-                        <a href="{{ route('buyer.menu', $menu['id']) }}" class="rounded-full border border-line bg-white px-3.5 py-2.5 text-caption font-medium text-ink">Pratinjau</a>
+                        <a href="{{ route('seller.menu', $menu['id']) }}" class="rounded-full border border-line bg-white px-3.5 py-2.5 text-caption font-medium text-ink">Lihat / Ubah</a>
                         <a href="{{ route('seller.kalkulasi', ['menu' => $menu['id']]) }}" class="rounded-full border border-line bg-white px-3.5 py-2.5 text-caption font-medium text-ink">Bahan</a>
-                        <a href="{{ route('seller.menu', $menu['id']) }}" class="rounded-full bg-forest px-3.5 py-2.5 text-caption font-semibold text-white">Edit</a>
                     </div>
                 </div>
                 <form action="{{ route('seller.menu.hapus', $menu['id']) }}" method="post">

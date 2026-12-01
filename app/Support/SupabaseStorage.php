@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Exceptions\StorageException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -22,17 +24,36 @@ class SupabaseStorage
             return self::simpanLokal($file, $folder);
         }
 
+        $contents = @file_get_contents($file->getRealPath());
+
+        if ($contents === false) {
+            throw new StorageException('Foto tidak bisa dibaca. Coba unggah ulang.');
+        }
+
         $path = $folder.'/'.Str::uuid().'.'.$file->getClientOriginalExtension();
 
-        $response = Http::withToken($key)
-            ->withHeaders(['x-upsert' => 'true'])
-            ->attach('file', file_get_contents($file->getRealPath()), $path, [
-                'Content-Type' => $file->getMimeType() ?? 'application/octet-stream',
-            ])
-            ->post("{$url}/storage/v1/object/{$bucket}/{$path}");
+        try {
+            $response = Http::withToken($key)
+                ->withHeaders(['x-upsert' => 'true'])
+                ->timeout(30)
+                ->attach('file', $contents, $path, [
+                    'Content-Type' => $file->getMimeType() ?? 'application/octet-stream',
+                ])
+                ->post("{$url}/storage/v1/object/{$bucket}/{$path}");
+        } catch (ConnectionException $exception) {
+            report($exception);
+
+            throw new StorageException('Tidak dapat terhubung ke penyimpanan foto. Periksa koneksi lalu coba lagi.');
+        }
 
         if ($response->failed()) {
-            throw new RuntimeException('Gagal mengunggah foto ke Supabase Storage: '.$response->body());
+            report(new RuntimeException(
+                'Supabase Storage upload gagal: HTTP '.$response->status().' '.$response->body()
+            ));
+
+            throw new StorageException(
+                'Gagal mengunggah foto ke penyimpanan (HTTP '.$response->status().'). Periksa bucket dan kunci Supabase lalu coba lagi.'
+            );
         }
 
         return "{$url}/storage/v1/object/public/{$bucket}/{$path}";
@@ -43,7 +64,7 @@ class SupabaseStorage
         $path = $file->store($folder, 'public');
 
         if ($path === false) {
-            throw new RuntimeException('Gagal menyimpan foto.');
+            throw new StorageException('Gagal menyimpan foto.');
         }
 
         return Storage::disk('public')->url($path);
