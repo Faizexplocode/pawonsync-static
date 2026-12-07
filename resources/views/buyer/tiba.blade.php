@@ -20,8 +20,9 @@
             <p class="text-[15px] font-semibold text-ink">Bukti serah terima</p>
             @foreach ([
                 ['Diserahkan oleh', $order['courier']],
-                ['Diterima oleh', $order['buyer']],
+                ['Waktu tiba', $bukti?->waktu?->locale('id')->translatedFormat('j M Y, H.i') ?? '-'],
                 ['Jumlah box', $order['porsi'].' box'],
+                ['Lokasi GPS', $lokasiTiba ? $lokasiTiba->latitude.', '.$lokasiTiba->longitude : 'Tidak terekam'],
             ] as [$label, $value])
                 <div class="flex items-center justify-between gap-3 text-[13px]">
                     <span class="text-muted">{{ $label }}</span>
@@ -52,6 +53,11 @@
         <p class="flex items-start gap-2 px-1 text-[12px] leading-relaxed text-muted">
             <x-icon name="shield" class="mt-0.5 size-4 shrink-0 text-leaf" />
             Dana pesanan diteruskan ke seller setelah kamu konfirmasi.
+        </p>
+
+        <p class="px-1 text-[12px] text-muted">
+            Ada yang rusak atau tidak sesuai?
+            <a href="mailto:{{ $pengiriman->pesanan->seller->email }}?subject={{ rawurlencode('Komplain pesanan '.$order['kode']) }}" class="font-semibold text-leaf-dark">Ajukan komplain ke seller</a>
         </p>
     </main>
 

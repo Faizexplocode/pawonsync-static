@@ -20,8 +20,19 @@
                     <button type="button" id="packaging-kurang" class="grid size-[60px] place-items-center rounded-full border border-mint-mid text-[30px] font-bold text-white" aria-label="Kurangi">−</button>
                     <button type="button" id="packaging-tambah" class="grid size-[60px] place-items-center rounded-full border border-mint-mid bg-mint text-[30px] font-semibold text-forest-deep" aria-label="Tambah">+</button>
                 </div>
+                <button type="button" id="packaging-semua" class="rounded-full border border-mint-mid px-4 py-1.5 text-[12px] font-semibold text-white">Semua {{ $order['porsi'] }} kotak sudah dikemas</button>
                 <p class="text-[11px] font-medium text-mint">Tekan + setiap 1 kotak selesai dikemas</p>
                 <input type="number" id="packaging-input" name="jumlah_box" min="0" max="{{ $order['porsi'] }}" value="{{ old('jumlah_box', $packaging->jumlah_box) }}" class="sr-only" required />
+            </section>
+
+            <section class="space-y-2 surface px-4 py-3.5">
+                <p class="text-[15px] font-semibold text-ink">Item yang dikemas</p>
+                @foreach ($order['items'] as $item)
+                    <div class="flex items-start justify-between gap-3 text-[13px]">
+                        <span class="text-ink">{{ $item['name'] }}{{ $item['opsi'] ? ' + '.implode(', ', $item['opsi']) : '' }}</span>
+                        <span class="shrink-0 font-semibold text-ink">{{ $item['qty'] }} box</span>
+                    </div>
+                @endforeach
             </section>
 
             <section class="space-y-2 surface px-4 py-3.5">
@@ -74,6 +85,7 @@
             };
             document.getElementById('packaging-tambah').addEventListener('click', () => sinkron(Number(input.value) + 1));
             document.getElementById('packaging-kurang').addEventListener('click', () => sinkron(Number(input.value) - 1));
+            document.getElementById('packaging-semua').addEventListener('click', () => sinkron(Number(input.max)));
         })();
     </script>
 @endsection
