@@ -75,8 +75,10 @@
             </div>
         </section>
 
-        <x-action-bar class="z-[700]!">
-            <x-button pill :href="route('buyer.tiba', $order['id'])">Pesanan sudah tiba? Konfirmasi</x-button>
-        </x-action-bar>
+        @if ($tiba)
+            <x-action-bar class="z-[700]!">
+                <x-button pill :href="route('buyer.tiba', $order['id'])">Pesanan sudah tiba? Konfirmasi</x-button>
+            </x-action-bar>
+        @endif
     </div>
 @endsection

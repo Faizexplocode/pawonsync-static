@@ -21,6 +21,17 @@ class Notifikasi extends Model
         ];
     }
 
+    public static function kirim(int $userId, int $pesananId, string $pesan): self
+    {
+        return self::create([
+            'user_id' => $userId,
+            'pesanan_id' => $pesananId,
+            'pesan' => $pesan,
+            'dibaca' => false,
+            'waktu' => now(),
+        ]);
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

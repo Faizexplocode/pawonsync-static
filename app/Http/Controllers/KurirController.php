@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\StatusPengiriman;
-use App\Enums\StatusPesanan;
 use App\Models\BuktiSerahTerima;
 use App\Models\LokasiKurir;
 use App\Models\Notifikasi;
@@ -77,53 +76,6 @@ class KurirController extends Controller
             'pengiriman' => $pengiriman,
             'steps' => PawonSync::tahapanTugas($pengiriman),
         ]);
-    }
-
-    public function departure(Request $request, Pengiriman $pengiriman): View
-    {
-        $this->pastikanMilik($request, $pengiriman);
-
-        return view('kurir.departure', [
-            'task' => PawonSync::tugas($pengiriman),
-            'pengiriman' => $pengiriman,
-            'checklist' => [
-                ['Jumlah box sesuai ('.$pengiriman->pesanan->jumlah_porsi.')', $pengiriman->status !== StatusPengiriman::Ditugaskan],
-                ['Pesanan sudah dikemas seller', (bool) $pengiriman->pesanan->packagingChecklist?->selesai],
-                ['Instruksi seller sudah dibaca', true],
-                ['Kondisi kendaraan aman', true],
-            ],
-        ]);
-    }
-
-    public function mulaiBerangkat(Request $request, Pengiriman $pengiriman): RedirectResponse
-    {
-        $this->pastikanMilik($request, $pengiriman);
-
-        if (! $pengiriman->pesanan->packagingChecklist?->selesai) {
-            throw ValidationException::withMessages(['gate' => 'Seller belum menandai pesanan selesai di-packing.']);
-        }
-
-        if ($pengiriman->status === StatusPengiriman::Berangkat) {
-            return redirect()->route('kurir.live', $pengiriman);
-        }
-
-        DB::transaction(function () use ($pengiriman) {
-            $pengiriman->update([
-                'status' => StatusPengiriman::Berangkat,
-                'waktu_berangkat' => now(),
-            ]);
-
-            $pesanan = $pengiriman->pesanan;
-            if ($pesanan->status === StatusPesanan::SiapKirim) {
-                $pesanan->update(['status' => StatusPesanan::Dikirim]);
-            }
-
-            $this->notif($pesanan->buyer_id, $pesanan->id, 'Kurir '.$pengiriman->kurir->nama.' sudah berangkat menuju '.$pesanan->alamat_venue.'.');
-            $this->notif($pesanan->seller_id, $pesanan->id, 'Pesanan '.$pesanan->kode().' sudah diambil dan dalam perjalanan.');
-        });
-
-        return redirect()->route('kurir.live', $pengiriman)
-            ->with('status', 'Perjalanan dimulai.');
     }
 
     public function live(Request $request, Pengiriman $pengiriman): View

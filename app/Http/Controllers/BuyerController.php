@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\StatusPembayaran;
 use App\Enums\StatusPesanan;
-use App\Models\KalenderKapasitas;
 use App\Models\MenuKatering;
 use App\Models\Notifikasi;
 use App\Models\Pesanan;
+use App\Support\Keranjang;
 use App\Support\PawonSync;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -85,8 +84,8 @@ class BuyerController extends Controller
 
     public function keranjang(Request $request): View
     {
-        $cart = $this->ambilKeranjang($request);
-        $items = $this->bangunItemKeranjang($cart);
+        $cart = Keranjang::ambil($request);
+        $items = Keranjang::rincian($cart);
 
         return view('buyer.keranjang', [
             'items' => $items,
@@ -125,7 +124,7 @@ class BuyerController extends Controller
             throw ValidationException::withMessages(['opsi_ids' => 'Opsi tambahan tidak sesuai menu.']);
         }
 
-        $cart = $this->ambilKeranjang($request);
+        $cart = Keranjang::ambil($request);
 
         if ($cart['seller_id'] !== null && $cart['seller_id'] !== $menu->seller_id) {
             $cart = ['seller_id' => $menu->seller_id, 'items' => []];
@@ -161,7 +160,7 @@ class BuyerController extends Controller
             'qty' => ['required', 'integer', 'min:1'],
         ]);
 
-        $cart = $this->ambilKeranjang($request);
+        $cart = Keranjang::ambil($request);
 
         if (! isset($cart['items'][$data['key']])) {
             return back()->withErrors(['keranjang' => 'Item tidak ditemukan di keranjang.']);
@@ -187,7 +186,7 @@ class BuyerController extends Controller
             'key' => ['required', 'string'],
         ]);
 
-        $cart = $this->ambilKeranjang($request);
+        $cart = Keranjang::ambil($request);
         unset($cart['items'][$data['key']]);
 
         if ($cart['items'] === []) {
@@ -197,194 +196,6 @@ class BuyerController extends Controller
         $request->session()->put('keranjang', $cart);
 
         return back()->with('status', 'Item dihapus dari keranjang.');
-    }
-
-    public function checkout(Request $request): View|RedirectResponse
-    {
-        $cart = $this->ambilKeranjang($request);
-        $items = $this->bangunItemKeranjang($cart);
-
-        if ($items === []) {
-            return redirect()->route('buyer.katalog')->withErrors(['keranjang' => 'Keranjang masih kosong.']);
-        }
-
-        $buyer = $request->user();
-        $alamat = $buyer->pesananSebagaiBuyer()->latest('id')->value('alamat_venue') ?? '';
-
-        return view('buyer.checkout', [
-            'items' => $items,
-            'total' => collect($items)->sum('subtotal'),
-            'porsi' => collect($items)->sum('qty'),
-            'buyer' => $buyer,
-            'alamat' => $alamat,
-            'tanggal' => now()->addDays(3)->toDateString(),
-            'jam' => '11:00',
-        ]);
-    }
-
-    public function simpanCheckout(Request $request): RedirectResponse
-    {
-        $data = $request->validate([
-            'tanggal_acara' => ['required', 'date', 'after_or_equal:today'],
-            'waktu_acara' => ['required', 'date_format:H:i'],
-            'alamat_venue' => ['required', 'string', 'max:500'],
-        ]);
-
-        $cart = $this->ambilKeranjang($request);
-        $items = $this->bangunItemKeranjang($cart);
-
-        if ($items === []) {
-            throw ValidationException::withMessages(['keranjang' => 'Keranjang masih kosong.']);
-        }
-
-        $buyer = $request->user();
-        $sellerId = (int) $cart['seller_id'];
-        $porsi = (int) collect($items)->sum('qty');
-        $total = (float) collect($items)->sum('subtotal');
-        $min = (int) config('katalog.min_porsi', 30);
-
-        foreach ($items as $item) {
-            if ($item['qty'] < $min) {
-                throw ValidationException::withMessages([
-                    'keranjang' => $item['menu_nama'].' minimal '.$min.' porsi per item.',
-                ]);
-            }
-        }
-
-        $pesanan = DB::transaction(function () use ($data, $items, $buyer, $sellerId, $porsi, $total) {
-            $kapasitas = KalenderKapasitas::query()
-                ->where('seller_id', $sellerId)
-                ->whereDate('tanggal', $data['tanggal_acara'])
-                ->lockForUpdate()
-                ->first();
-
-            if ($kapasitas === null) {
-                $kapasitas = KalenderKapasitas::query()->createOrFirst(
-                    ['seller_id' => $sellerId, 'tanggal' => $data['tanggal_acara']],
-                    ['kapasitas_maks' => 200],
-                );
-
-                $kapasitas = KalenderKapasitas::query()
-                    ->whereKey($kapasitas->id)
-                    ->lockForUpdate()
-                    ->firstOrFail();
-            }
-
-            if ($kapasitas->sisa() < $porsi) {
-                throw ValidationException::withMessages([
-                    'tanggal_acara' => 'Kapasitas dapur pada tanggal tersebut tidak mencukupi. Sisa '.$kapasitas->sisa().' porsi.',
-                ]);
-            }
-            $pesanan = Pesanan::create([
-                'buyer_id' => $buyer->id,
-                'seller_id' => $sellerId,
-                'tanggal_acara' => $data['tanggal_acara'],
-                'waktu_acara' => $data['waktu_acara'],
-                'alamat_venue' => $data['alamat_venue'],
-                'jumlah_porsi' => $porsi,
-                'total_harga' => $total,
-                'status' => StatusPesanan::MenungguPembayaran,
-            ]);
-
-            foreach ($items as $item) {
-                $itemPesanan = $pesanan->itemPesanan()->create([
-                    'menu_id' => $item['menu_id'],
-                    'paket_id' => $item['paket_id'],
-                    'qty' => $item['qty'],
-                ]);
-
-                $itemPesanan->opsiTambahan()->sync($item['opsi_ids']);
-            }
-
-            $kapasitas->increment('terpakai', $porsi);
-
-            Notifikasi::create([
-                'user_id' => $sellerId,
-                'pesanan_id' => $pesanan->id,
-                'pesan' => 'Pesanan baru untuk '.$data['alamat_venue'].' menunggu pembayaran buyer.',
-                'dibaca' => false,
-                'waktu' => now(),
-            ]);
-
-            Notifikasi::create([
-                'user_id' => $buyer->id,
-                'pesanan_id' => $pesanan->id,
-                'pesan' => 'Pesanan '.$pesanan->kode().' dibuat. Selesaikan pembayaran agar seller dapat memproses.',
-                'dibaca' => false,
-                'waktu' => now(),
-            ]);
-
-            return $pesanan;
-        });
-
-        $request->session()->forget('keranjang');
-
-        return redirect()->route('buyer.pembayaran', $pesanan);
-    }
-
-    public function pembayaran(Request $request, Pesanan $pesanan): View|RedirectResponse
-    {
-        $this->pastikanMilik($request, $pesanan);
-
-        if ($pesanan->status !== StatusPesanan::MenungguPembayaran) {
-            return redirect()->route('buyer.pesanan.detail', $pesanan);
-        }
-
-        return view('buyer.pembayaran', [
-            'order' => PawonSync::pesananDetail($pesanan),
-            'metode' => config('katalog.metode_pembayaran'),
-        ]);
-    }
-
-    public function bayar(Request $request, Pesanan $pesanan): RedirectResponse
-    {
-        $this->pastikanMilik($request, $pesanan);
-
-        $data = $request->validate([
-            'metode' => ['required', 'string', 'in:qris,transfer,cod'],
-        ]);
-
-        if ($pesanan->status !== StatusPesanan::MenungguPembayaran) {
-            return redirect()->route('buyer.pesanan.detail', $pesanan);
-        }
-
-        DB::transaction(function () use ($pesanan, $data) {
-            $pesanan->pembayaran()->updateOrCreate([], [
-                'jumlah' => $pesanan->total_harga,
-                'metode' => $data['metode'],
-                'status' => StatusPembayaran::Berhasil,
-                'waktu_bayar' => now(),
-            ]);
-
-            $pesanan->update(['status' => StatusPesanan::Dibayar]);
-
-            Notifikasi::create([
-                'user_id' => $pesanan->seller_id,
-                'pesanan_id' => $pesanan->id,
-                'pesan' => 'Pembayaran pesanan '.$pesanan->kode().' sudah diterima. Konfirmasi pesanan sekarang.',
-                'dibaca' => false,
-                'waktu' => now(),
-            ]);
-
-            Notifikasi::create([
-                'user_id' => $pesanan->buyer_id,
-                'pesanan_id' => $pesanan->id,
-                'pesan' => 'Pembayaran pesanan '.$pesanan->kode().' berhasil. Menunggu konfirmasi seller.',
-                'dibaca' => false,
-                'waktu' => now(),
-            ]);
-        });
-
-        return redirect()->route('buyer.konfirmasi', $pesanan);
-    }
-
-    public function konfirmasi(Request $request, Pesanan $pesanan): View
-    {
-        $this->pastikanMilik($request, $pesanan);
-
-        return view('buyer.konfirmasi', [
-            'order' => PawonSync::pesananDetail($pesanan),
-        ]);
     }
 
     public function pesanan(Request $request): View
@@ -445,56 +256,6 @@ class BuyerController extends Controller
                 default => 25,
             },
         ]);
-    }
-
-    public function tiba(Request $request, Pesanan $pesanan): View|RedirectResponse
-    {
-        $this->pastikanMilik($request, $pesanan);
-
-        $pengiriman = $pesanan->pengiriman()->with('buktiSerahTerima')->first();
-
-        if (! $pengiriman) {
-            return redirect()->route('buyer.pesanan.detail', $pesanan);
-        }
-
-        return view('buyer.tiba', [
-            'order' => PawonSync::pesananDetail($pesanan),
-            'pengiriman' => $pengiriman,
-        ]);
-    }
-
-    public function konfirmasiTiba(Request $request, Pesanan $pesanan): RedirectResponse
-    {
-        $this->pastikanMilik($request, $pesanan);
-
-        if ($pesanan->status === StatusPesanan::Selesai) {
-            return redirect()->route('buyer.pesanan.detail', $pesanan);
-        }
-
-        DB::transaction(function () use ($pesanan) {
-            $pesanan->update(['status' => StatusPesanan::Selesai]);
-
-            Notifikasi::create([
-                'user_id' => $pesanan->seller_id,
-                'pesanan_id' => $pesanan->id,
-                'pesan' => 'Buyer mengonfirmasi pesanan '.$pesanan->kode().' sudah diterima.',
-                'dibaca' => false,
-                'waktu' => now(),
-            ]);
-
-            if ($pesanan->pengiriman) {
-                Notifikasi::create([
-                    'user_id' => $pesanan->pengiriman->kurir_id,
-                    'pesanan_id' => $pesanan->id,
-                    'pesan' => 'Buyer mengonfirmasi serah terima pesanan '.$pesanan->kode().'.',
-                    'dibaca' => false,
-                    'waktu' => now(),
-                ]);
-            }
-        });
-
-        return redirect()->route('buyer.pesanan.detail', $pesanan)
-            ->with('status', 'Terima kasih! Pesanan sudah selesai.');
     }
 
     public function ulasan(Request $request, Pesanan $pesanan): View|RedirectResponse
@@ -600,20 +361,6 @@ class BuyerController extends Controller
     }
 
     /**
-     * @return array{seller_id: int|null, items: array<string, array<string, mixed>>}
-     */
-    private function ambilKeranjang(Request $request): array
-    {
-        $cart = $request->session()->get('keranjang', ['seller_id' => null, 'items' => []]);
-
-        if (! isset($cart['items'])) {
-            $cart = ['seller_id' => null, 'items' => []];
-        }
-
-        return $cart;
-    }
-
-    /**
      * @param  array<int, int>  $opsiIds
      */
     private function kunciItem(int $menuId, ?int $paketId, array $opsiIds): string
@@ -621,43 +368,5 @@ class BuyerController extends Controller
         sort($opsiIds);
 
         return $menuId.'-'.($paketId ?? '0').'-'.implode(',', $opsiIds);
-    }
-
-    /**
-     * @param  array{seller_id: int|null, items: array<string, array<string, mixed>>}  $cart
-     * @return array<int, array<string, mixed>>
-     */
-    private function bangunItemKeranjang(array $cart): array
-    {
-        return collect($cart['items'])
-            ->map(function (array $item, string $key) {
-                $menu = MenuKatering::with(['seller', 'paketMenu', 'opsiTambahan'])->find($item['menu_id']);
-
-                if (! $menu) {
-                    return null;
-                }
-
-                $paket = $menu->paketMenu->firstWhere('id', $item['paket_id']);
-                $opsi = $menu->opsiTambahan->whereIn('id', $item['opsi_ids'] ?? []);
-                $harga = (float) ($paket?->harga ?? $menu->harga) + (float) $opsi->sum('harga');
-
-                return [
-                    'key' => $key,
-                    'menu_id' => $menu->id,
-                    'menu_nama' => $menu->nama,
-                    'seller' => $menu->seller?->nama ?? '-',
-                    'paket_id' => $paket?->id,
-                    'paket_nama' => $paket?->nama,
-                    'opsi_ids' => $opsi->pluck('id')->all(),
-                    'opsi_nama' => $opsi->pluck('nama')->all(),
-                    'qty' => (int) $item['qty'],
-                    'price' => $harga,
-                    'subtotal' => $harga * (int) $item['qty'],
-                    'photo' => $menu->foto,
-                ];
-            })
-            ->filter()
-            ->values()
-            ->all();
     }
 }

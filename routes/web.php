@@ -1,8 +1,16 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Buyer\InputPesananController;
+use App\Http\Controllers\Buyer\KonfirmasiPengirimanController;
+use App\Http\Controllers\Buyer\MenuController;
+use App\Http\Controllers\Buyer\PembayaranController;
 use App\Http\Controllers\BuyerController;
+use App\Http\Controllers\Kurir\DepartureGateController;
 use App\Http\Controllers\KurirController;
+use App\Http\Controllers\Seller\DashboardController;
+use App\Http\Controllers\Seller\OrderStreamController;
+use App\Http\Controllers\Seller\PackagingController;
 use App\Http\Controllers\SellerController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,19 +33,21 @@ Route::middleware('role:buyer')->prefix('buyer')->name('buyer.')->group(function
     Route::patch('/keranjang', [BuyerController::class, 'updateKeranjang'])->name('keranjang.update');
     Route::delete('/keranjang', [BuyerController::class, 'hapusKeranjang'])->name('keranjang.hapus');
 
-    Route::get('/checkout', [BuyerController::class, 'checkout'])->name('checkout');
-    Route::post('/checkout', [BuyerController::class, 'simpanCheckout'])->name('checkout.store');
-
-    Route::get('/pembayaran/{pesanan}', [BuyerController::class, 'pembayaran'])->name('pembayaran');
-    Route::post('/pembayaran/{pesanan}', [BuyerController::class, 'bayar'])->name('pembayaran.bayar');
-    Route::get('/konfirmasi/{pesanan}', [BuyerController::class, 'konfirmasi'])->name('konfirmasi');
+    // BUC-2: Membuat Pesanan Katering Baru
+    Route::get('/checkout', [MenuController::class, 'ambilDataMenu'])->name('checkout');
+    Route::post('/checkout', [InputPesananController::class, 'validasiInputPesanan'])->name('checkout.store');
+    Route::get('/pembayaran/{pesanan}', [PembayaranController::class, 'muatPembayaran'])->name('pembayaran');
+    Route::post('/pembayaran/{pesanan}', [PembayaranController::class, 'prosesPembayaran'])->name('pembayaran.bayar');
+    Route::get('/konfirmasi/{pesanan}', [PembayaranController::class, 'konfirmasiPesanan'])->name('konfirmasi');
 
     Route::get('/pesanan', [BuyerController::class, 'pesanan'])->name('pesanan');
     Route::get('/pesanan/{pesanan}', [BuyerController::class, 'pesananDetail'])->name('pesanan.detail');
 
     Route::get('/tracking/{pesanan}', [BuyerController::class, 'tracking'])->name('tracking');
-    Route::get('/tiba/{pesanan}', [BuyerController::class, 'tiba'])->name('tiba');
-    Route::post('/tiba/{pesanan}', [BuyerController::class, 'konfirmasiTiba'])->name('tiba.konfirmasi');
+
+    // BUC-5: Mengonfirmasi Pesanan Tiba
+    Route::get('/pesanan/{pesanan}/pengiriman', [KonfirmasiPengirimanController::class, 'tampilkanBuktiPengiriman'])->name('tiba');
+    Route::post('/pesanan/{pesanan}/konfirmasi', [KonfirmasiPengirimanController::class, 'konfirmasiKedatanganPesanan'])->name('tiba.konfirmasi');
 
     Route::get('/ulasan/{pesanan}', [BuyerController::class, 'ulasan'])->name('ulasan');
     Route::post('/ulasan/{pesanan}', [BuyerController::class, 'simpanUlasan'])->name('ulasan.store');
@@ -50,18 +60,21 @@ Route::middleware('role:buyer')->prefix('buyer')->name('buyer.')->group(function
 });
 
 Route::middleware('role:seller')->prefix('seller')->name('seller.')->group(function () {
-    Route::get('/', [SellerController::class, 'dashboard'])->name('dashboard');
+    // SUC-1: Melihat Dashboard Analytics dan Order Stream
+    Route::redirect('/', '/seller/dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'muatDashboardAnalytics'])->name('dashboard');
+    Route::get('/order-stream', [OrderStreamController::class, 'ambilOrderStream'])->name('pesanan');
 
-    Route::get('/pesanan', [SellerController::class, 'pesanan'])->name('pesanan');
-    Route::get('/pesanan/{pesanan}', [SellerController::class, 'pesananDetail'])->name('pesanan.detail');
+    // SUC-5: Memeriksa Packaging Checklist
+    Route::get('/pesanan/{pesanan}', [PackagingController::class, 'getDetailPesanan'])->name('pesanan.detail');
     Route::post('/pesanan/{pesanan}/konfirmasi', [SellerController::class, 'konfirmasiPesanan'])->name('pesanan.konfirmasi');
     Route::post('/pesanan/{pesanan}/tolak', [SellerController::class, 'tolakPesanan'])->name('pesanan.tolak');
 
     Route::get('/pesanan/{pesanan}/milestone', [SellerController::class, 'milestone'])->name('milestone');
     Route::post('/pesanan/{pesanan}/milestone', [SellerController::class, 'simpanMilestone'])->name('milestone.store');
 
-    Route::get('/pesanan/{pesanan}/packaging', [SellerController::class, 'packaging'])->name('packaging');
-    Route::post('/pesanan/{pesanan}/packaging', [SellerController::class, 'simpanPackaging'])->name('packaging.store');
+    Route::get('/pesanan/{pesanan}/packaging', [PackagingController::class, 'getPackagingData'])->name('packaging');
+    Route::post('/pesanan/{pesanan}/packaging', [PackagingController::class, 'simpanChecklist'])->name('packaging.store');
 
     Route::get('/pesanan/{pesanan}/kurir', [SellerController::class, 'kurir'])->name('kurir');
     Route::post('/pesanan/{pesanan}/kurir', [SellerController::class, 'tugaskanKurir'])->name('kurir.tugaskan');
@@ -85,8 +98,9 @@ Route::middleware('role:kurir')->prefix('kurir')->name('kurir.')->group(function
     Route::get('/tugas', [KurirController::class, 'tugas'])->name('tugas');
     Route::get('/tugas/{pengiriman}', [KurirController::class, 'tugasDetail'])->name('tugas.detail');
 
-    Route::get('/departure/{pengiriman}', [KurirController::class, 'departure'])->name('departure');
-    Route::post('/departure/{pengiriman}', [KurirController::class, 'mulaiBerangkat'])->name('departure.mulai');
+    // KUC-2: Melakukan Departure Gate
+    Route::get('/departure/{pengiriman}', [DepartureGateController::class, 'bukaHalamanDepartureGate'])->name('departure');
+    Route::post('/departure/{pengiriman}', [DepartureGateController::class, 'mulaiPengirimanDariGate'])->name('departure.mulai');
 
     Route::get('/live/{pengiriman}', [KurirController::class, 'live'])->name('live');
     Route::post('/live/{pengiriman}', [KurirController::class, 'kirimLokasi'])->name('live.lokasi');

@@ -298,7 +298,7 @@
                         return;
                     }
                     venue = titik;
-                    L.marker(venue, { icon: ikonVenue }).addTo(map).bindPopup(root.dataset.alamat);
+                    L.marker(venue, { icon: ikonVenue }).addTo(map).bindPopup(document.createTextNode(root.dataset.alamat));
                     fitSemua();
                     hitungRute();
                 }).catch(() => setTeks('status', 'Gagal memuat lokasi venue'));

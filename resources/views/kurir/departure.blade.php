@@ -72,6 +72,8 @@
             @if ($belumBerangkat)
                 <form action="{{ route('kurir.departure.mulai', $task['id']) }}" method="post">
                     @csrf
+                    <input type="hidden" name="latitude" data-lokasi-awal="latitude" />
+                    <input type="hidden" name="longitude" data-lokasi-awal="longitude" />
                     <button type="submit" class="flex w-full items-center rounded-full bg-[linear-gradient(140deg,var(--color-forest-night)_0%,var(--color-forest)_60%,var(--color-leaf)_100%)] p-1.5 text-white shadow-float transition active:scale-[0.98]">
                         <span class="grid size-12 shrink-0 place-items-center rounded-full bg-mint text-forest"><x-icon name="arrow-right" class="size-5" /></span>
                         <span class="flex-1 pr-12 text-center text-[15px] font-semibold">{{ $siapBerangkat ? 'Berangkat sekarang' : 'Coba berangkat' }}</span>
@@ -85,4 +87,12 @@
             @endif
         </section>
     </div>
+
+    <script>
+        navigator.geolocation?.getCurrentPosition((posisi) => {
+            document.querySelectorAll('[data-lokasi-awal]').forEach((input) => {
+                input.value = posisi.coords[input.dataset.lokasiAwal];
+            });
+        });
+    </script>
 @endsection

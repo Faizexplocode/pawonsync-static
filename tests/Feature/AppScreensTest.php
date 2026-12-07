@@ -48,7 +48,7 @@ class AppScreensTest extends TestCase
             route('buyer.pesanan'),
             route('buyer.pesanan.detail', $order),
             route('buyer.tracking', $order),
-            route('buyer.tiba', $order),
+            route('buyer.tiba', $selesai),
             route('buyer.notifikasi'),
             route('buyer.profil'),
             route('buyer.pesanan.detail', $selesai),
