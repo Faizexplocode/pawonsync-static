@@ -60,6 +60,22 @@
                 </span>
             </label>
 
+            @if (! empty($checklist))
+                <section class="space-y-2 surface px-4 py-3.5">
+                    <p class="text-[15px] font-semibold text-ink">Checklist item pesanan</p>
+                    @foreach ($checklist as $item)
+                        <label class="flex items-center gap-3 text-[13px] text-ink">
+                            <input type="checkbox" name="checklist[]" value="{{ $item['id'] }}" @checked($item['dicentang']) />
+                            <span class="flex-1">{{ $item['nama'] }}</span>
+                            <span class="text-muted">{{ $item['qty'] }} porsi</span>
+                        </label>
+                    @endforeach
+                    @error('checklist')
+                        <p class="text-[12px] text-danger">{{ $message }}</p>
+                    @enderror
+                </section>
+            @endif
+
             <section class="space-y-2 surface px-4 py-3.5">
                 <p class="text-[15px] font-semibold text-ink">Tips packaging</p>
                 <p class="text-caption font-medium text-leaf-dark">Susun box per 25 pcs agar mudah dihitung kurir. Tempel label jumlah porsi di box paling depan.</p>

@@ -101,6 +101,8 @@
         @if ($order['status_value'] === 'selesai' && ! $order['ulasan'])
             <x-button pill variant="secondary" :href="route('buyer.ulasan', $order['id'])">Beri Ulasan</x-button>
         @endif
+
+        <x-button pill variant="outline" :href="route('buyer.pesanan.foto', $order['id'])">Foto Progres</x-button>
     </main>
 
     @if ($order['status_value'] === 'menunggu_pembayaran')

@@ -36,7 +36,7 @@ class DemoSeederTest extends TestCase
         $tiba = $demo('Demo Tiba');
         $this->actingAs($akun('buyer'))
             ->post(route('buyer.tiba.konfirmasi', $tiba))
-            ->assertRedirect(route('buyer.pesanan.detail', $tiba));
+            ->assertRedirect(route('buyer.ulasan', $tiba));
         $this->assertSame(StatusPesanan::Selesai, $tiba->refresh()->status);
     }
 }

@@ -56,6 +56,17 @@
                 <span class="mb-1.5 block text-caption font-medium text-muted">Komposisi dummy plate</span>
                 <textarea name="plate_deskripsi" rows="2" placeholder="Contoh: Nasi 150 g, ayam 180 g, sayur 80 g, sambal 30 g" class="{{ $input }}">{{ old('plate_deskripsi', $plate?->deskripsi) }}</textarea>
             </label>
+
+            <section class="space-y-2">
+                <p class="text-[15px] font-semibold text-ink">Komponen resep per porsi</p>
+                @foreach ($resep->values()->pad(3, null) as $komponen)
+                    <div class="flex gap-2">
+                        <input name="resep_bahan[]" value="{{ $komponen?->bahanBaku?->nama }}" placeholder="Bahan baku" class="{{ $input }} flex-1" />
+                        <input name="resep_jumlah[]" type="number" min="0" step="0.01" value="{{ $komponen?->jumlah_per_porsi }}" placeholder="Jumlah" class="{{ $input }} w-24" />
+                        <input name="resep_satuan[]" value="{{ $komponen?->bahanBaku?->satuan ?? 'gram' }}" class="{{ $input }} w-20" />
+                    </div>
+                @endforeach
+            </section>
         </main>
 
         <div class="sticky bottom-0 z-20 mt-auto border-t border-line bg-white px-4 py-3">

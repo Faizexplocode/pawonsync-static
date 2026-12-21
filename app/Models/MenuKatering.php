@@ -46,4 +46,9 @@ class MenuKatering extends Model
     {
         return $this->hasMany(ItemPesanan::class, 'menu_id');
     }
+
+    public function komponenResep(): HasMany
+    {
+        return $this->hasMany(KomponenResep::class, 'menu_id');
+    }
 }

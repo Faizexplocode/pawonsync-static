@@ -38,7 +38,7 @@ class PembayaranController extends Controller
     /**
      * Diagram 3.1.1 prosesPembayaran(dataPembayaran).
      */
-    public function prosesPembayaran(Request $request, Pesanan $pesanan): RedirectResponse
+    public function prosesPembayaranAwal(Request $request, Pesanan $pesanan): RedirectResponse
     {
         $this->pastikanMilik($request, $pesanan);
 
@@ -54,17 +54,25 @@ class PembayaranController extends Controller
             $this->simpanPembayaran($pesanan, $dataPembayaran['metode']);
             $this->perbaruiStatusPesanan($pesanan, StatusPesanan::Dibayar);
 
-            Notifikasi::kirim($pesanan->seller_id, $pesanan->id, 'Pembayaran pesanan '.$pesanan->kode().' sudah diterima. Konfirmasi pesanan sekarang.');
-            Notifikasi::kirim($pesanan->buyer_id, $pesanan->id, 'Pembayaran pesanan '.$pesanan->kode().' berhasil. Menunggu konfirmasi seller.');
+            $this->kirimNotifikasiPesanan($pesanan);
         });
 
         return redirect()->route('buyer.konfirmasi', $pesanan);
     }
 
     /**
+     * Robustness BUC-2: kontrol "Kirim Notifikasi Pesanan" ke entity Notifikasi.
+     */
+    private function kirimNotifikasiPesanan(Pesanan $pesanan): void
+    {
+        Notifikasi::kirim($pesanan->seller_id, $pesanan->id, 'Pembayaran pesanan '.$pesanan->kode().' sudah diterima. Konfirmasi pesanan sekarang.');
+        Notifikasi::kirim($pesanan->buyer_id, $pesanan->id, 'Pembayaran pesanan '.$pesanan->kode().' berhasil. Menunggu konfirmasi seller.');
+    }
+
+    /**
      * Diagram 3.2 KonfirmasiPesanan: halaman B8, hanya untuk pesanan yang sudah dibayar.
      */
-    public function konfirmasiPesanan(Request $request, Pesanan $pesanan): View|RedirectResponse
+    public function tampilkanKonfirmasi(Request $request, Pesanan $pesanan): View|RedirectResponse
     {
         $this->pastikanMilik($request, $pesanan);
 

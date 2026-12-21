@@ -66,7 +66,7 @@ class KonfirmasiPengirimanTest extends TestCase
 
         $this->get(route('buyer.tiba', $pesanan))->assertOk()->assertSee('Lokasi GPS');
         $this->post(route('buyer.tiba.konfirmasi', $pesanan))
-            ->assertRedirect(route('buyer.pesanan.detail', $pesanan));
+            ->assertRedirect(route('buyer.ulasan', $pesanan));
 
         $this->assertSame(StatusPesanan::Selesai, $pesanan->refresh()->status);
     }

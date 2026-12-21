@@ -57,6 +57,38 @@
             </section>
 
             <x-alert tone="warning">Harga bahan dapat berubah. Perbarui kalkulasi H-3 sebelum produksi agar margin tetap akurat.</x-alert>
+
+            <form action="{{ route('seller.kalkulasi.hitung') }}" method="post" class="space-y-3 surface px-4 py-3.5">
+                @csrf
+                <p class="text-[15px] font-semibold text-ink">Kebutuhan bahan per tanggal pesanan</p>
+                <x-field label="Tanggal pesanan" name="tanggal" type="date" :value="old('tanggal', $tanggal ?? now()->toDateString())" />
+                @error('tanggal')
+                    <p class="text-[12px] text-danger">{{ $message }}</p>
+                @enderror
+                <x-button variant="outline" type="submit">Hitung Kebutuhan Bahan</x-button>
+            </form>
+
+            @isset($hasilKalkulasi)
+                <section class="space-y-2 surface px-4 py-3.5">
+                    <p class="text-[15px] font-semibold text-ink">Hasil kalkulasi {{ $totalPorsiTanggal }} porsi</p>
+                    @forelse ($hasilKalkulasi as $baris)
+                        <div class="flex items-center justify-between text-[13px]">
+                            <span class="text-ink">{{ $baris['nama'] }}</span>
+                            <span @class(['font-semibold', 'text-danger' => $baris['kurang'] > 0, 'text-forest' => $baris['kurang'] <= 0])>
+                                {{ rtrim(rtrim(number_format($baris['kebutuhan'], 2, ',', '.'), '0'), ',') }} {{ $baris['satuan'] }}
+                                · stok {{ rtrim(rtrim(number_format($baris['stok'], 2, ',', '.'), '0'), ',') }}
+                            </span>
+                        </div>
+                    @empty
+                        <p class="text-[12px] text-muted">Menu pada tanggal ini belum punya komponen resep.</p>
+                    @endforelse
+                    <form action="{{ route('seller.kalkulasi.simpan') }}" method="post">
+                        @csrf
+                        <input type="hidden" name="tanggal" value="{{ $tanggal }}" />
+                        <x-button type="submit">Simpan Hasil Kalkulasi</x-button>
+                    </form>
+                </section>
+            @endisset
         @endif
     </main>
 

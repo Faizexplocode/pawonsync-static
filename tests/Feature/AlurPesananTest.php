@@ -137,7 +137,7 @@ class AlurPesananTest extends TestCase
         $this->get(route('buyer.tiba', $pesanan))->assertOk();
 
         $this->post(route('buyer.tiba.konfirmasi', $pesanan))
-            ->assertRedirect(route('buyer.pesanan.detail', $pesanan));
+            ->assertRedirect(route('buyer.ulasan', $pesanan));
         $this->assertSame(StatusPesanan::Selesai, $pesanan->refresh()->status);
 
         $this->get(route('buyer.ulasan', $pesanan))->assertOk();
@@ -166,7 +166,7 @@ class AlurPesananTest extends TestCase
 
         $this->actingAs($lain)
             ->get(route('buyer.pesanan.detail', $pesanan))
-            ->assertForbidden();
+            ->assertNotFound();
     }
 
     public function test_seller_tidak_boleh_mengubah_menu_seller_lain(): void
