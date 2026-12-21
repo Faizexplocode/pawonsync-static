@@ -46,8 +46,9 @@ class LiveLocationController extends Controller
             'longitude' => ['required', 'numeric', 'between:-180,180'],
         ]);
 
+        $lokasiSebelumnya = $pengiriman->lokasiTerakhir();
         $lokasi = $this->rekamLokasi($pengiriman, (float) $data['latitude'], (float) $data['longitude']);
-        $eta = $this->hitungEta($pengiriman);
+        $eta = $this->hitungEta($pengiriman, $lokasiSebelumnya);
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -75,16 +76,20 @@ class LiveLocationController extends Controller
     }
 
     /**
-     * 2.1.2 hitungEta(): sisa ETA dari ETA awal pengiriman dikurangi lama perjalanan.
+     * 2.1.2 hitungEta(): kurangi ETA pengiriman dengan waktu sejak lokasi sebelumnya,
+     * lalu 2.1.2.3 update ETA pengiriman.
      */
-    private function hitungEta(Pengiriman $pengiriman): ?int
+    private function hitungEta(Pengiriman $pengiriman, ?LokasiKurir $lokasiSebelumnya): ?int
     {
-        if ($pengiriman->eta_menit === null || $pengiriman->waktu_berangkat === null) {
-            return $pengiriman->eta_menit;
+        if ($pengiriman->eta_menit === null) {
+            return null;
         }
 
-        $berjalan = (int) $pengiriman->waktu_berangkat->diffInMinutes(now());
+        $acuan = $lokasiSebelumnya?->waktu ?? $pengiriman->waktu_berangkat;
+        $berjalan = $acuan ? (int) $acuan->diffInMinutes(now()) : 0;
         $sisa = max(self::ETA_MINIMUM_MENIT, $pengiriman->eta_menit - $berjalan);
+
+        $pengiriman->update(['eta_menit' => $sisa]);
 
         return $sisa;
     }

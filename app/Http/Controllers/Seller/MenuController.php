@@ -16,7 +16,7 @@ use Illuminate\View\View;
  * SUC-2: Mengelola Katalog Menu & Standarisasi Porsi (Dummy Plate).
  *
  * Boundary: HalamanKatalogMenu (seller.katalog), HalamanFormMenu (seller.menu-form).
- * Entity: MenuKatering, PaketMenu, DummyPlate, KomponenResep, BahanBaku.
+ * Entity: MenuKatering [MenuMakanan], PaketMenu, DummyPlate, KomponenResep [ResepItem], BahanBaku.
  */
 class MenuController extends Controller
 {

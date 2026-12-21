@@ -31,8 +31,9 @@
             <x-badge color="amber" class="whitespace-normal">Kurir belum boleh berangkat sebelum form ini diisi</x-badge>
 
             <p class="text-[15px] font-semibold text-ink">Pilih kurir</p>
+            @php($kurirTersediaPertama = collect($couriers)->firstWhere('status', 'Tersedia')['id'] ?? null)
             @forelse ($couriers as $courier)
-                <x-radio-card name="kurir_id" :value="$courier['id']" :title="$courier['name']" :note="$courier['vehicle']" :trailing="$courier['status']" :checked="($pengiriman?->kurir_id ?? null) === $courier['id'] || (! $pengiriman && $loop->first)" />
+                <x-radio-card name="kurir_id" :value="$courier['id']" :title="$courier['name']" :note="$courier['vehicle']" :trailing="$courier['status']" :checked="($pengiriman?->kurir_id ?? null) === $courier['id'] || (! $pengiriman && $courier['id'] === $kurirTersediaPertama)" />
             @empty
                 <x-empty-state title="Belum ada kurir">Belum ada akun kurir terdaftar.</x-empty-state>
             @endforelse

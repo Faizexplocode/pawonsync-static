@@ -13,8 +13,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * SUC-6: Menugaskan Kurir (DeliveryService).
  *
- * Entity: Order (Pesanan), PackagingBatch (PackagingChecklist), User (kurir), Delivery (Pengiriman),
- * NotificationService (Notifikasi).
+ * Entity: Pesanan [Order], PackagingChecklist [PackagingBatch], Kurir/User [Courier], Pengiriman [Delivery],
+ * Notifikasi [NotificationService].
  */
 class DeliveryService
 {
@@ -29,7 +29,7 @@ class DeliveryService
     {
         return [
             'packagingSiap' => $this->isReady($order),
-            'couriers' => $this->getAvailableCouriers(),
+            'couriers' => $this->getAvailableCouriers($order),
         ];
     }
 
@@ -44,7 +44,7 @@ class DeliveryService
             throw ValidationException::withMessages(['kurir_id' => 'Pesanan belum siap dikirim. Selesaikan packaging dahulu.']);
         }
 
-        $kurir = $this->validateCourier($courierId);
+        $kurir = $this->validateCourier($order, $courierId);
 
         DB::transaction(function () use ($order, $kurir, $opsi) {
             $this->createAssignment($order, $kurir, $opsi['eta_menit'] ?? self::ETA_DEFAULT_MENIT);
@@ -63,25 +63,25 @@ class DeliveryService
     }
 
     /**
-     * 8 getAvailableCouriers().
+     * 8 getAvailableCouriers(): kurir yang sedang bertugas di tanggal acara yang sama ditandai Sibuk.
      *
      * @return array<int, array{id: int, name: string, vehicle: string, status: string}>
      */
-    private function getAvailableCouriers(): array
+    private function getAvailableCouriers(Pesanan $order): array
     {
         return User::query()->where('role', 'kurir')->orderBy('nama')->get()
             ->map(fn (User $kurir) => [
                 'id' => $kurir->id,
                 'name' => $kurir->nama,
                 'vehicle' => $kurir->email,
-                'status' => $this->sedangBertugas($kurir) ? 'Sibuk' : 'Tersedia',
+                'status' => $this->sedangBertugas($kurir, $order) ? 'Sibuk' : 'Tersedia',
             ])->all();
     }
 
     /**
      * 18 validateCourier(courierId); alt [Kurir tidak tersedia] -> CourierUnavailable.
      */
-    private function validateCourier(int $courierId): User
+    private function validateCourier(Pesanan $order, int $courierId): User
     {
         $kurir = User::query()->where('role', 'kurir')->find($courierId);
 
@@ -89,13 +89,22 @@ class DeliveryService
             throw ValidationException::withMessages(['kurir_id' => 'Kurir tidak ditemukan. Pilih kurir lain.']);
         }
 
+        if ($this->sedangBertugas($kurir, $order)) {
+            throw ValidationException::withMessages(['kurir_id' => 'Kurir '.$kurir->nama.' sedang bertugas di tanggal yang sama. Pilih kurir lain.']);
+        }
+
         return $kurir;
     }
 
-    private function sedangBertugas(User $kurir): bool
+    /**
+     * Kurir dianggap tidak tersedia bila punya tugas aktif lain untuk tanggal acara yang sama.
+     */
+    private function sedangBertugas(User $kurir, Pesanan $order): bool
     {
         return $kurir->pengirimanSebagaiKurir()
+            ->where('pesanan_id', '!=', $order->id)
             ->whereIn('status', [StatusPengiriman::Ditugaskan->value, StatusPengiriman::Berangkat->value])
+            ->whereHas('pesanan', fn ($query) => $query->whereDate('tanggal_acara', $order->tanggal_acara))
             ->exists();
     }
 

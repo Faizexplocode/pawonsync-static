@@ -78,6 +78,8 @@ class TugasPengirimanController extends Controller
         return view('kurir.tugas-detail', [
             'task' => PawonSync::tugas($pengiriman),
             'pengiriman' => $pengiriman,
+            'items' => $pengiriman->pesanan->itemPesanan,
+            'packaging' => $pengiriman->pesanan->packagingChecklist,
             'steps' => PawonSync::tahapanTugas($pengiriman),
         ]);
     }

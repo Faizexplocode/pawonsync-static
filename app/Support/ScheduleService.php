@@ -11,7 +11,7 @@ use Illuminate\Support\Collection;
 /**
  * SUC-7: Melihat Kalender & Jadwal Dapur (ScheduleService).
  *
- * Entity: Kitchen (Seller + KalenderKapasitas), Order (Pesanan), OrderItem (ItemPesanan), Delivery (Pengiriman).
+ * Entity: Seller + KalenderKapasitas [Kitchen], Pesanan [Order], ItemPesanan [OrderItem], Pengiriman [Delivery].
  */
 class ScheduleService
 {

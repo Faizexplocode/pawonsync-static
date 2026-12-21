@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\StatusPengiriman;
 use App\Models\BahanBaku;
 use App\Models\KalkulasiBahan;
+use App\Models\KomponenResep;
 use App\Models\Pengiriman;
 use App\Models\Pesanan;
 use App\Models\User;
@@ -51,21 +52,23 @@ class KonsistensiDiagramTest extends TestCase
         $seller = User::findOrFail($pesanan->seller_id);
         $menuId = $pesanan->itemPesanan()->value('menu_id');
 
-        $beras = BahanBaku::create(['seller_id' => $seller->id, 'nama' => 'Beras', 'satuan' => 'gram', 'stok' => 1000]);
-        $beras->komponenResep()->create(['menu_id' => $menuId, 'jumlah_per_porsi' => 100]);
+        $bahanUji = BahanBaku::create(['seller_id' => $seller->id, 'nama' => 'Bahan Uji', 'satuan' => 'gram', 'stok' => 1000]);
+        $bahanUji->komponenResep()->create(['menu_id' => $menuId, 'jumlah_per_porsi' => 100]);
+        $jumlahBahan = KomponenResep::where('menu_id', $menuId)->distinct()->count('bahan_baku_id');
 
         $tanggal = $pesanan->tanggal_acara->toDateString();
 
         $this->actingAs($seller)
             ->post(route('seller.kalkulasi.hitung'), ['tanggal' => $tanggal])
             ->assertOk()
-            ->assertSee('Beras');
+            ->assertSee('Bahan Uji');
 
         $this->post(route('seller.kalkulasi.simpan'), ['tanggal' => $tanggal])
             ->assertRedirect(route('seller.kalkulasi'));
 
         $kalkulasi = KalkulasiBahan::where('seller_id', $seller->id)->firstOrFail();
-        $this->assertSame(1, $kalkulasi->detailKalkulasi()->count());
+        $this->assertGreaterThanOrEqual($jumlahBahan, $kalkulasi->detailKalkulasi()->count());
+        $this->assertTrue($kalkulasi->detailKalkulasi()->where('bahan_baku_id', $bahanUji->id)->exists());
     }
 
     public function test_suc3_tanggal_tanpa_pesanan_menampilkan_error(): void

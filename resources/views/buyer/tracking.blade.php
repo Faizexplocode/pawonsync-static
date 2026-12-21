@@ -14,6 +14,7 @@
         <x-peta-rute
             :alamat="$order['alamat']"
             :lacak="false"
+            :pantau-url="$tiba ? null : route('buyer.tracking.lokasi', $order['id'])"
             :awal="$terakhir ? [(float) $terakhir->latitude, (float) $terakhir->longitude] : null"
             tinggi="h-[50vh] min-h-[320px]"
         >
@@ -41,7 +42,7 @@
                     <h1 class="truncate text-[17px] font-semibold text-ink">{{ $order['title'] }}</h1>
                 </div>
                 <div class="shrink-0 text-right">
-                    <p class="tabular text-[24px] font-semibold leading-none text-forest">{{ $pengiriman->eta_menit ? $pengiriman->eta_menit.' mnt' : '–' }}</p>
+                    <p class="tabular text-[24px] font-semibold leading-none text-forest" data-peta="eta">{{ $pengiriman->eta_menit ? $pengiriman->eta_menit.' mnt' : '–' }}</p>
                     <p class="tabular mt-1 text-[12px] text-muted" @if ($terakhir && ! $tiba) data-peta="jarak" @endif>Estimasi tiba</p>
                 </div>
             </div>

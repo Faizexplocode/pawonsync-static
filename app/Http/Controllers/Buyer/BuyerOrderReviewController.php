@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Notifikasi;
 use App\Models\Pesanan;
 use App\Support\PawonSync;
+use App\Support\SupabaseStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -34,8 +35,16 @@ class BuyerOrderReviewController extends Controller
 
         return view('buyer.ulasan', [
             'order' => PawonSync::pesananDetail($order),
+            'pilihan' => self::PILIHAN,
         ]);
     }
+
+    /**
+     * Pilihan cepat pada form 'Beri Ulasan'.
+     *
+     * @var array<int, string>
+     */
+    public const PILIHAN = ['Tepat waktu', 'Rasa enak', 'Porsi sesuai', 'Kemasan rapi', 'Kurir ramah'];
 
     /**
      * POST /buyer/orders/{order}/review -> storeOrderReview().
@@ -49,15 +58,24 @@ class BuyerOrderReviewController extends Controller
                 ->withErrors(['ulasan' => 'Pesanan belum selesai atau sudah diulas.']);
         }
 
+        // Alt [Rating belum lengkap]: return redirect dengan error validasi.
         $data = $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],
             'komentar' => ['nullable', 'string', 'max:2000'],
+            'pilihan' => ['nullable', 'array'],
+            'pilihan.*' => ['string', 'in:'.implode(',', self::PILIHAN)],
+            'foto' => ['nullable', 'image', 'max:4096'],
+            'sembunyikan_nama' => ['nullable', 'boolean'],
         ]);
 
-        DB::transaction(function () use ($order, $data) {
+        DB::transaction(function () use ($request, $order, $data) {
+            // Simpan rating, ulasan, foto, dan pengaturan nama.
             $order->ulasan()->create([
                 'rating' => $data['rating'],
                 'komentar' => $data['komentar'] ?? null,
+                'pilihan' => isset($data['pilihan']) ? implode(',', $data['pilihan']) : null,
+                'foto_url' => $request->hasFile('foto') ? SupabaseStorage::upload($request->file('foto'), 'ulasan') : null,
+                'tampilkan_nama' => ! $request->boolean('sembunyikan_nama'),
                 'waktu' => now(),
             ]);
 

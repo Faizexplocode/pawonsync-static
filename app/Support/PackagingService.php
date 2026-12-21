@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * SUC-5: Memeriksa Packaging Checklist (PackagingService).
  *
- * Entity: Order (Pesanan), OrderItem (ItemPesanan), PackagingBatch / PackagingChecklist (PkgChecklist),
+ * Entity: Pesanan [Order], ItemPesanan [OrderItem], PackagingChecklist [PackagingBatch / PkgChecklist],
  * ItemChecklist.
  */
 class PackagingService

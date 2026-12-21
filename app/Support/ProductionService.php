@@ -15,8 +15,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * SUC-4: Memperbarui Milestone Dapur (ProductionService).
  *
- * Entity: Order (Pesanan), ProductionMilestone (MilestoneDapur), FileStorage (SupabaseStorage),
- * NotificationService (Notifikasi).
+ * Entity: Pesanan [Order], MilestoneDapur [ProductionMilestone], SupabaseStorage [FileStorage],
+ * Notifikasi [NotificationService].
  */
 class ProductionService
 {

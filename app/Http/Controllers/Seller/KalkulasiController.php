@@ -7,6 +7,7 @@ use App\Models\BahanBaku;
 use App\Models\KalkulasiBahan;
 use App\Models\KomponenResep;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,7 @@ use Illuminate\View\View;
  * SUC-3: Mengkalkulasi Kebutuhan Bahan Baku.
  *
  * Boundary: HalamanKalkulasiBahan (seller.kalkulasi): Form Kalkulasi dan Hasil Kalkulasi.
- * Entity: Pesanan, KomponenResep (ResepItem), BahanBaku, KalkulasiBahan, DetailKalkulasi.
+ * Entity: Pesanan, MenuKatering [MenuMakanan], KomponenResep [ResepItem], BahanBaku, KalkulasiBahan, DetailKalkulasi.
  */
 class KalkulasiController extends Controller
 {
@@ -140,7 +141,7 @@ class KalkulasiController extends Controller
     }
 
     /**
-     * 2.1.1.2 ambilStandarResep + 2.1.1.3 cekStokBahanTersedia.
+     * Gabungan langkah 2.1.1.2 dan 2.1.1.3 untuk satu tanggal pesanan.
      *
      * @param  array<int, int>  $porsiPerMenu
      * @return array<int, array{bahan_baku_id: int, nama: string, satuan: string, kebutuhan: float, stok: float, kurang: float}>
@@ -149,14 +150,34 @@ class KalkulasiController extends Controller
     {
         $kebutuhan = [];
 
-        $resep = KomponenResep::query()->with('bahanBaku')->whereIn('menu_id', array_keys($porsiPerMenu))->get();
-
-        foreach ($resep as $komponen) {
+        foreach ($this->ambilStandarResep(array_keys($porsiPerMenu)) as $komponen) {
             $id = $komponen->bahan_baku_id;
             $kebutuhan[$id] = ($kebutuhan[$id] ?? 0) + (float) $komponen->jumlah_per_porsi * $porsiPerMenu[$komponen->menu_id];
         }
 
-        return BahanBaku::query()->where('seller_id', $seller->id)->whereKey(array_keys($kebutuhan))->get()
+        return $this->cekStokBahanTersedia($seller, $kebutuhan);
+    }
+
+    /**
+     * 2.1.1.2 ambilStandarResep(): KomponenResep [ResepItem] untuk menu yang dipesan.
+     *
+     * @param  array<int, int>  $menuIds
+     * @return Collection<int, KomponenResep>
+     */
+    private function ambilStandarResep(array $menuIds): Collection
+    {
+        return KomponenResep::query()->whereIn('menu_id', $menuIds)->get();
+    }
+
+    /**
+     * 2.1.1.3 cekStokBahanTersedia(): bandingkan kebutuhan dengan stok BahanBaku.
+     *
+     * @param  array<int, float>  $kebutuhan
+     * @return array<int, array{bahan_baku_id: int, nama: string, satuan: string, kebutuhan: float, stok: float, kurang: float}>
+     */
+    private function cekStokBahanTersedia(User $seller, array $kebutuhan): array
+    {
+        return BahanBaku::query()->where('seller_id', $seller->id)->whereKey(array_keys($kebutuhan))->orderBy('nama')->get()
             ->map(fn (BahanBaku $bahan) => [
                 'bahan_baku_id' => $bahan->id,
                 'nama' => $bahan->nama,
