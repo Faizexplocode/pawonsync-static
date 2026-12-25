@@ -40,7 +40,7 @@ php artisan storage:link
 Isi koneksi database di `.env` (lihat bagian Supabase), lalu:
 
 ```bash
-php artisan migrate --seed
+php artisan migrate
 npm run build
 php artisan serve
 ```
@@ -53,11 +53,11 @@ Saat mengembangkan tampilan, jalankan `npm run dev` di terminal terpisah agar CS
 
 ### Database (PostgreSQL)
 
-Ambil **Session Pooler** connection string dari *Supabase Dashboard → Project Settings → Database*, lalu isi:
+Buka **Connect → Session pooler** pada proyek Supabase tim. Salin parameter ke `.env` lokal sesuai format ini.
 
 ```env
 DB_CONNECTION=pgsql
-DB_HOST=aws-0-<region>.pooler.supabase.com
+DB_HOST=<host-persis-dari-Session-pooler>
 DB_PORT=5432
 DB_DATABASE=postgres
 DB_USERNAME=postgres.<project-ref>
@@ -65,7 +65,19 @@ DB_PASSWORD=<password-database>
 DB_SSLMODE=require
 ```
 
-Jalankan `php artisan config:clear` sebelum migrasi. Gunakan `php artisan migrate --seed` (bukan `migrate:fresh`) bila project sudah berisi data.
+Salin host, port, nama database, dan username persis dari panel. Bila memakai variabel `DB_*` terpisah, pastikan `DB_URL` kosong agar URL lama tidak mengambil alih konfigurasi.
+
+Jika muncul `tenant/user not found`, cocokkan lagi pasangan host dan username dengan panel Connect proyek yang sama. Lihat [panduan Supabase untuk error pooler](https://supabase.com/kb/troubleshooting/tenant-or-user-not-found).
+
+Pada database bersama yang sudah memiliki akun dan menu demo, jalankan ini dari folder proyek:
+
+```bash
+php artisan config:clear
+php artisan migrate:status
+php artisan migrate && php artisan db:seed --class=DemoSeeder
+```
+
+Seeder membutuhkan akun demo buyer, seller, dan kurir serta minimal satu menu milik seller demo. Seeder menambah tiga pesanan pada setiap eksekusi. Jalankan sekali untuk setiap persiapan demo. Pada database baru, siapkan akun dan menu demo lebih dulu bersama pengelola proyek.
 
 ### Storage (foto)
 

@@ -1,6 +1,6 @@
 # Konsistensi Diagram dan Kode PawonSync
 
-Dokumen ini menjawab revisi dosen bahwa kode belum konsisten dengan robustness diagram, sequence diagram, dan domain model (versi 3.2). Semua nomor baris mengacu ke branch `feat/controller-sesuai-sequence`.
+Dokumen ini menjawab revisi dosen bahwa kode belum konsisten dengan robustness diagram, sequence diagram, dan domain model (revisi 3.3). Lihat [sequence diagram revisi](SEQUENCE-REVISI.md) untuk alur yang diperbarui. Nomor baris adalah penunjuk, sedangkan nama metode menjadi acuan.
 
 ## Aturan penamaan yang dipakai
 
@@ -21,9 +21,10 @@ Di setiap docblock, nama dari domain model ditulis lebih dulu. Nama lifeline di 
 | Order | `Pesanan` | SUC-4 s.d. SUC-7 |
 | OrderItem | `ItemPesanan` | SUC-5, SUC-7 |
 | Delivery | `Pengiriman` | SUC-6, SUC-7 |
-| PackagingBatch, PkgChecklist | `PackagingChecklist` (+ `ItemChecklist`) | SUC-5, SUC-6 |
+| PackagingBatch | `PackagingChecklist` (ringkasan box dan status selesai) | SUC-5. SUC-6 membaca status `Pesanan` |
+| PackagingChecklist (lifeline daftar centang lama) | `ItemChecklist` (centang per item) | SUC-5 |
 | ProductionMilestone | `MilestoneDapur` | SUC-4 |
-| Kitchen | `Seller` (User) + `KalenderKapasitas` | SUC-7 |
+| Kitchen | `KalenderKapasitas` milik `User` berperan seller | SUC-7 |
 | Courier | `Kurir` (User dengan role kurir) | SUC-6 |
 | MenuMakanan | `MenuKatering` | SUC-2, SUC-3 |
 | ResepItem | `KomponenResep` | SUC-2, SUC-3 |
@@ -31,7 +32,7 @@ Di setiap docblock, nama dari domain model ditulis lebih dulu. Nama lifeline di 
 | NotificationService | `Notifikasi` | SUC-4, SUC-6 |
 | FileStorage | `SupabaseStorage` (helper) | SUC-4, BUC-6, KUC-4 |
 
-**Saran untuk diagram:** ganti nama lifeline di sequence SUC-2 sampai SUC-7 sesuai kolom kedua. Dengan begitu diagram, domain model, dan kode memakai nama yang sama.
+Diagram revisi SUC-2 sampai SUC-7 memakai nama kelas di kolom kedua.
 
 ## Pemetaan per use case
 
@@ -39,14 +40,14 @@ Format kolom: pesan di diagram → `File:baris`. Controller ada di `app/Http/Con
 
 ### Buyer
 
-**BUC-0 Login** (tidak ada sequence diagram, mengikuti robustness)
+**BUC-0 Login** (sumber `Tambahan Sequence/login_HD.png`)
 - `LoginController`: `displayLoginScreen` :25, `submitLogin` :39, `verifikasiKredensial` :70, `logout` :56
 
-**BUC-1 Melihat katalog** (tidak ada sequence diagram)
-- `Buyer/DashboardBuyerController::muatDashboardBuyer` :18
+**BUC-1 Melihat katalog** (sumber `Tambahan Sequence/katalog_HD.png`)
+- B2 dan B3 masuk ke `KatalogMenuController`. Filter kategori memakai nama kategori sebagai kata pencarian menu. Urutan Terbaru memakai ID menurun (parameter lama `populer`).
 - `Buyer/KatalogMenuController`: `cariDanFilterMenu` :22, `tampilkanFilter` :50, `ambilDetailMenu` :60
 
-**BUC-2 Membuat pesanan** (tidak ada sequence diagram terpisah, mengikuti robustness)
+**BUC-2 Membuat pesanan** (sumber `Tambahan Sequence/checkout_HD.png`)
 
 | Pesan | Kode |
 | --- | --- |
@@ -99,7 +100,7 @@ Format kolom: pesan di diagram → `File:baris`. Controller ada di `app/Http/Con
 
 **SUC-0 Login dan dashboard**
 - `LoginController::submitLogin` :39 → `verifikasiKredensial` :70
-- Diagram SUC-0 menamai pemuatan dashboard `loadDashboardData`, sedangkan SUC-1 menamainya `muatDashboardAnalytics`. Kode memakai **`muatDashboardAnalytics`**, karena SUC-1 adalah use case khusus dashboard.
+- Diagram revisi memakai `muatDashboardAnalytics` pada SUC-0 dan SUC-1. Route dashboard memanggil metode ini setelah login.
 
 **SUC-1 Dashboard analytics** (`Seller/DashboardController.php`)
 - `muatDashboardAnalytics` :26, `verifikasiSesiSeller` :50, `ambilRingkasanPesanan` :64, `ambilStatistikPenjualan` :84, `ambilAntrianHariIni` :134
@@ -134,7 +135,7 @@ Format kolom: pesan di diagram → `File:baris`. Controller ada di `app/Http/Con
 
 ### Kurir
 
-**KUC-0 Login**: sama dengan BUC-0, karena satu `LoginController` dipakai untuk tiga peran.
+**KUC-0 Login** memakai alur BUC-0. Akun harus berperan kurir dan `User::homeRoute()` mengarahkan ke `kurir.beranda`.
 
 **KUC-1 Daftar dan detail tugas** (`Kurir/TugasPengirimanController.php`)
 - `muatDashboardKurir` :24, `daftarTugas` :45, `detailTugas($id)` :72
@@ -153,13 +154,32 @@ Format kolom: pesan di diagram → `File:baris`. Controller ada di `app/Http/Con
 
 ## Domain model → tabel
 
-Ke-23 kelas di domain model v3.2 sudah ada di kode:
+Domain model revisi 3.3 memetakan 25 kelas konsep ke kode.
 - `User`, `Buyer`, `Seller`, dan `Kurir` disimpan di satu tabel `users` (model `User`), dibedakan dengan kolom `role`.
-- 19 kelas lainnya masing-masing punya model Eloquent di `app/Models` dan tabel sendiri.
+- 21 kelas lainnya masing-masing punya model Eloquent di `app/Models` dan tabel sendiri.
 
 Kelas yang ditambahkan saat revisi: `BahanBaku`, `KomponenResep`, `KalkulasiBahan`, `DetailKalkulasi`, dan `ItemChecklist`.
 
-Ada dua model di kode yang tidak ada di domain model: `OpsiTambahan` dan `ItemOpsiTambahan`, untuk add-on seperti dessert tambahan. **Saran:** tambahkan keduanya ke domain model, terhubung ke `MenuKatering` dan `ItemPesanan`.
+Revisi 3.3 menambahkan `OpsiTambahan` dan `ItemOpsiTambahan` pada diagram domain. `MenuKatering` punya banyak opsi. `ItemOpsiTambahan` menghubungkan satu item pesanan dan satu opsi, dengan kunci gabungan `item_pesanan_id` dan `opsi_tambahan_id`. Statistik penjualan adalah hasil perhitungan dari pesanan dan ulasan.
+
+Relasi opsi tambahan pada domain model revisi:
+
+```mermaid
+classDiagram
+    MenuKatering "1" --> "0..*" OpsiTambahan
+    ItemPesanan "1" --> "0..*" ItemOpsiTambahan
+    OpsiTambahan "1" --> "0..*" ItemOpsiTambahan
+    class OpsiTambahan {
+        id
+        menu_id
+        nama
+        harga
+    }
+    class ItemOpsiTambahan {
+        item_pesanan_id
+        opsi_tambahan_id
+    }
+```
 
 ## Daftar perubahan revisi
 
@@ -179,21 +199,14 @@ Ada dua model di kode yang tidak ada di domain model: `OpsiTambahan` dan `ItemOp
 | Data demo resep dan stok bahan (`ResepSeeder`) | SUC-2, SUC-3 |
 | Docblock entity memakai nama domain model, dengan nama lifeline dalam kurung siku | semua |
 
-Bukti: `php artisan test` menghasilkan 57 test lulus. Test khusus revisi ada di `tests/Feature/KonsistensiDiagramTest.php` dan `tests/Feature/RevisiDiagramTest.php`.
+## Acuan penyerahan diagram
 
-## Yang masih perlu diperbaiki di diagram (bukan di kode)
-
-1. Ganti nama lifeline di sequence SUC-2 sampai SUC-7 sesuai tabel padanan di atas.
-2. File `SeqDiagram/KUC0.jpg` isinya KUC-1. Ganti nama filenya, atau buat sequence diagram KUC-0 (login).
-3. Sequence diagram BUC-0, BUC-1, BUC-2, dan KUC-0 belum ada. Isinya bisa diturunkan dari tabel pemetaan di atas.
-4. Di SUC-0, ganti `loadDashboardData` menjadi `muatDashboardAnalytics` supaya sama dengan SUC-1.
-5. Tambahkan `StatistikPenjualan` ke domain model sebagai kelas turunan (dihitung), atau hapus dari diagram SUC-1.
+Pakai [sequence diagram revisi](SEQUENCE-REVISI.md) untuk BUC-0, BUC-1, BUC-2, SUC-0, SUC-2 sampai SUC-7, KUC-0, dan KUC-1. Pada arsip lama, `KUC0.jpg` berisi daftar dan detail tugas, yang dipetakan ke KUC-1. Pakai [domain model v3.3](domain-model-v3.3.json) untuk melihat relasi opsi tambahan.
 
 ## Setup setelah menarik perubahan ini
 
 ```bash
 php artisan migrate                       # 2 migration baru: tabel resep/kalkulasi/checklist dan kolom ulasan
-php artisan db:seed --class=ResepSeeder   # resep dan stok bahan demo, hanya menambah data
 php artisan db:seed --class=DemoSeeder    # pesanan demo (juga menjalankan ResepSeeder)
 ```
 

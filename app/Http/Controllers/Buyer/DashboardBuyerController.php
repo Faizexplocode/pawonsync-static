@@ -11,7 +11,7 @@ use Illuminate\View\View;
 /**
  * BUC-0: Melakukan Login, kontrol "Muat Dashboard Buyer".
  *
- * Boundary: Dashboard Buyer (buyer.beranda). Entity: Akun Buyer, Pesanan Aktif, Promo Voucher.
+ * Boundary: B1 Beranda (buyer.beranda). Entity: User, Pesanan, MenuKatering, Notifikasi.
  */
 class DashboardBuyerController extends Controller
 {

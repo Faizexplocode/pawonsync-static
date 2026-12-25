@@ -8,7 +8,7 @@ Target durasi 8–10 menit. Rekam layar penuh 1080p dengan dua jendela: VS Code 
 2. `php artisan migrate`, lalu `php artisan db:seed --class=DemoSeeder` supaya data demo segar
 3. `npm run build && php artisan serve`
 4. Buka tiga jendela browser: biasa untuk buyer, private untuk seller, dan profil lain untuk kurir. Password semua akun `password`.
-5. Di VS Code, buka `docs/KONSISTENSI-DIAGRAM.md` dan gambar diagram yang akan ditunjuk.
+5. Di VS Code, buka `docs/KONSISTENSI-DIAGRAM.md` dan `docs/SEQUENCE-REVISI.md` untuk diagram yang akan ditunjuk.
 6. Perbesar font VS Code (Cmd + beberapa kali) supaya kode terbaca di video.
 
 ## Struktur video
@@ -57,7 +57,7 @@ Pola tiap use case, kira-kira 1 menit:
 
 Kalimat contoh untuk tiap use case:
 
-> "Di sequence diagram SUC-3, KalkulasiController memanggil ambilTotalPorsiPesanan, lalu ambilStandarResep, lalu cekStokBahanTersedia. Di kode, ketiganya ada di KalkulasiController baris 127, 167, dan 178, dengan urutan yang sama. Entity ResepItem di diagram adalah KomponenResep di domain model."
+> "Di sequence diagram SUC-3, KalkulasiController memanggil ambilTotalPorsiPesanan, lalu ambilStandarResep, lalu cekStokBahanTersedia. Di kode, ketiganya ada di KalkulasiController baris 127, 167, dan 178, dengan urutan yang sama. Diagram revisi memakai KomponenResep sebagai nama entitas resep."
 
 Kalau waktu terbatas, pilih lima use case saja (satu per anggota) sesuai `docs/PANDUAN-DEMO.md`. Use case lainnya cukup ditunjukkan lewat tabel pemetaan.
 
@@ -69,7 +69,7 @@ Jalankan `php artisan test --compact` di terminal.
 
 ### 5. Penutup (9:00–9:30)
 
-> "Kode sekarang sudah konsisten dengan ketiga diagram. Selain itu kami mencatat lima perbaikan kecil di sisi diagram, misalnya nama lifeline Order yang akan kami ganti menjadi Pesanan. Daftarnya ada di dokumen konsistensi. Terima kasih."
+> "Diagram revisi memakai nama yang sama dengan kode dan domain model untuk alur yang kami tunjukkan. Login buyer, seller, dan kurir memakai satu alur, sedangkan KUC-1 menjelaskan daftar dan detail tugas. Domain model revisi juga memuat relasi opsi tambahan. Terima kasih."
 
 ## Tips merekam
 

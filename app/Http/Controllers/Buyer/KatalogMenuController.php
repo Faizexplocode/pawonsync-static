@@ -12,7 +12,7 @@ use Illuminate\View\View;
  * BUC-1: Eksplorasi & Memilih Menu Katering.
  *
  * Boundary: Halaman Katalog Menu (buyer.katalog), Modal Filter dan Urutkan (buyer.filter),
- * Halaman Detail Menu (buyer.menu). Entity: MenuKatering, PaketMenu, DummyPlate, Seller.
+ * Halaman Detail Menu (buyer.menu). Entity: MenuKatering, PaketMenu, OpsiTambahan, DummyPlate, User (seller).
  */
 class KatalogMenuController extends Controller
 {

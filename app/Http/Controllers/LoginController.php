@@ -13,7 +13,7 @@ use Illuminate\View\View;
  * BUC-0, SUC-0, KUC-0: Melakukan Login.
  *
  * Boundary: HalamanLogin (auth.login). Kontrol: Validasi Kredensial, lalu Muat Dashboard per peran.
- * Entity: Akun Buyer / AkunSeller / Akun Kurir (User).
+ * Entity: User, dengan peran buyer, seller, atau kurir.
  */
 class LoginController extends Controller
 {
@@ -34,7 +34,7 @@ class LoginController extends Controller
     }
 
     /**
-     * 2.1 POST /login -> 2.1.1 submitLogin(email, password).
+     * POST /login/{role} memanggil submitLogin() dengan email dan password.
      */
     public function submitLogin(Request $request, string $role): RedirectResponse
     {
@@ -49,7 +49,7 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        // 2.1.1.2 loadDashboardData(): diteruskan ke dashboard sesuai peran.
+        // Dashboard dimuat oleh route tujuan sesuai peran.
         return redirect()->intended(route($user->homeRoute()));
     }
 
@@ -63,7 +63,7 @@ class LoginController extends Controller
     }
 
     /**
-     * 2.1.1.1 verifikasiKredensial(email, password) ke entity Akun.
+     * verifikasiKredensial() memeriksa email, password, dan peran User.
      *
      * @param  array{email: string, password: string}  $kredensial
      */
