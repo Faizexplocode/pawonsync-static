@@ -35,7 +35,7 @@
             <div class="space-y-2.5">
                 <p class="text-[15px] font-semibold text-ink">Urutkan</p>
                 <div class="flex flex-wrap gap-2">
-                    @foreach (['populer' => 'Terpopuler', 'murah' => 'Termurah', 'mahal' => 'Termahal'] as $nilai => $label)
+                    @foreach (['populer' => 'Terbaru', 'murah' => 'Termurah', 'mahal' => 'Termahal'] as $nilai => $label)
                         <label class="cursor-pointer">
                             <input type="radio" name="urut" value="{{ $nilai }}" class="peer sr-only" @checked($urutAktif === $nilai) />
                             <span class="{{ $chip }}">{{ $label }}</span>

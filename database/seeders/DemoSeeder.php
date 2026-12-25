@@ -24,6 +24,8 @@ class DemoSeeder extends Seeder
 
     public function run(): void
     {
+        $this->call(ResepSeeder::class);
+
         DB::transaction(function () {
             $this->untukPackaging();
             $this->untukDepartureGate();

@@ -95,12 +95,21 @@
                 <p class="text-[15px] font-semibold text-ink">Ulasanmu</p>
                 <p class="text-[18px] leading-none text-amber">{{ str_repeat('★', $order['ulasan']->rating) }}{{ str_repeat('☆', 5 - $order['ulasan']->rating) }}</p>
                 <p class="text-[13px] text-muted">{{ $order['ulasan']->komentar ?: 'Tanpa komentar.' }}</p>
+                @if ($order['ulasan']->daftarPilihan())
+                    <p class="text-[12px] text-forest">{{ implode(' · ', $order['ulasan']->daftarPilihan()) }}</p>
+                @endif
+                @if ($order['ulasan']->foto_url)
+                    <img src="{{ $order['ulasan']->foto_url }}" alt="Foto ulasan" class="w-full rounded-[16px] object-cover" />
+                @endif
+                <p class="text-[11px] text-muted">Tampil sebagai {{ $order['ulasan']->namaPengulas() }}</p>
             </section>
         @endif
 
         @if ($order['status_value'] === 'selesai' && ! $order['ulasan'])
             <x-button pill variant="secondary" :href="route('buyer.ulasan', $order['id'])">Beri Ulasan</x-button>
         @endif
+
+        <x-button pill variant="outline" :href="route('buyer.pesanan.foto', $order['id'])">Foto Progres</x-button>
     </main>
 
     @if ($order['status_value'] === 'menunggu_pembayaran')
@@ -115,5 +124,12 @@
                 <x-button pill :href="route('buyer.tracking', $order['id'])">Lacak Pengiriman</x-button>
             @endif
         </x-action-bar>
+    @endif
+
+    @if (! in_array($order['status_value'], ['selesai', 'dibatalkan'], true))
+        <script>
+            // BUC-3 loop [Pembaruan otomatis selama pesanan belum selesai]: showKitchenProgress() tiap 1 menit.
+            setTimeout(() => window.location.reload(), 60000);
+        </script>
     @endif
 @endsection

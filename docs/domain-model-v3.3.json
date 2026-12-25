@@ -1,0 +1,723 @@
+{
+  "version": "32.6.9",
+  "pages": [
+    {
+      "id": "xK5CbIsOWSfY5mjbPW7Q",
+      "name": "Version 3.3 - PawonSync",
+      "cells": [
+        {
+          "id": "1",
+          "type": "layer"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-1",
+          "type": "node",
+          "parent": "1",
+          "label": "User",
+          "html": "User<div><br/></div>"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-10",
+          "type": "node",
+          "parent": "1",
+          "label": "Buyer",
+          "html": "Buyer<div><br/></div>"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-13",
+          "type": "node",
+          "parent": "1",
+          "label": "Seller"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-18",
+          "type": "node",
+          "parent": "1",
+          "label": "Kurir"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-22",
+          "type": "node",
+          "parent": "1",
+          "label": "Notifikasi",
+          "html": "Notifikasi<div><br/></div>"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-29",
+          "type": "node",
+          "parent": "1",
+          "label": "KalenderKapasitas"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-35",
+          "type": "node",
+          "parent": "1",
+          "label": "DummyPlate",
+          "html": "DummyPlate<div><br/></div>"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-41",
+          "type": "node",
+          "parent": "1",
+          "label": "MenuKatering"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-49",
+          "type": "node",
+          "parent": "1",
+          "label": "KomponenResep"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-54",
+          "type": "node",
+          "parent": "1",
+          "label": "BahanBaku",
+          "html": "BahanBaku<div><br/></div>"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-59",
+          "type": "node",
+          "parent": "1",
+          "label": "PaketMenu"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-65",
+          "type": "node",
+          "parent": "1",
+          "label": "ItemPesanan"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-71",
+          "type": "node",
+          "parent": "1",
+          "label": "Ulasan"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-78",
+          "type": "node",
+          "parent": "1",
+          "label": "Pesanan"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-93",
+          "type": "node",
+          "parent": "1",
+          "label": "Pembayaran"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-101",
+          "type": "node",
+          "parent": "1",
+          "label": "MilestoneDapur"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-107",
+          "type": "node",
+          "parent": "1",
+          "label": "PackagingChecklist"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-113",
+          "type": "node",
+          "parent": "1",
+          "label": "ItemChecklist\nSUC-5",
+          "html": "ItemChecklist<br><span style='font-size:9px;font-weight:normal'>SUC-5</span>"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-117",
+          "type": "node",
+          "parent": "1",
+          "label": "KalkulasiBahan"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-121",
+          "type": "node",
+          "parent": "1",
+          "label": "DetailKalkulasi"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-125",
+          "type": "node",
+          "parent": "1",
+          "label": "Pengiriman"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-134",
+          "type": "node",
+          "parent": "1",
+          "label": "LokasiKurir"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-140",
+          "type": "node",
+          "parent": "1",
+          "label": "BuktiSerahTerima"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-174",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-10",
+          "target": "R64xO4apdoj0RO-kDuw0-1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-175",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-13",
+          "target": "R64xO4apdoj0RO-kDuw0-1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-176",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-18",
+          "target": "R64xO4apdoj0RO-kDuw0-1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-177",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-1",
+          "target": "R64xO4apdoj0RO-kDuw0-22",
+          "label": "menerima"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-178",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-177",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-179",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-177",
+          "label": "0..*"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-180",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-22",
+          "target": "R64xO4apdoj0RO-kDuw0-78",
+          "label": "terkait"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-181",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-180",
+          "label": "0..*"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-182",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-180",
+          "label": "0..1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-183",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-10",
+          "target": "R64xO4apdoj0RO-kDuw0-78",
+          "label": "memesan"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-184",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-183",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-185",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-183",
+          "label": "0..*"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-186",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-13",
+          "target": "R64xO4apdoj0RO-kDuw0-78",
+          "label": "menerima & memproses"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-187",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-186",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-188",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-186",
+          "label": "0..*"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-189",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-13",
+          "target": "R64xO4apdoj0RO-kDuw0-41",
+          "label": "mengelola"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-190",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-189",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-191",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-189",
+          "label": "0..*"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-192",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-13",
+          "target": "R64xO4apdoj0RO-kDuw0-29",
+          "label": "memiliki"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-193",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-192",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-194",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-192",
+          "label": "0..*"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-195",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-78",
+          "target": "R64xO4apdoj0RO-kDuw0-65",
+          "label": "berisi"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-196",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-195",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-197",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-195",
+          "label": "1..*"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-198",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-41",
+          "target": "R64xO4apdoj0RO-kDuw0-65",
+          "label": "dipesan sebagai"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-199",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-198",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-200",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-198",
+          "label": "0..*"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-201",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-65",
+          "target": "R64xO4apdoj0RO-kDuw0-59",
+          "label": "varian dipilih"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-202",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-201",
+          "label": "0..*"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-203",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-201",
+          "label": "0..1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-204",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-41",
+          "target": "R64xO4apdoj0RO-kDuw0-59",
+          "label": "memiliki varian"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-205",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-204",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-206",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-204",
+          "label": "0..*"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-207",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-41",
+          "target": "R64xO4apdoj0RO-kDuw0-35",
+          "label": "standar porsi"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-208",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-207",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-209",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-207",
+          "label": "0..1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-210",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-41",
+          "target": "R64xO4apdoj0RO-kDuw0-49",
+          "label": "tersusun dari"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-211",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-210",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-212",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-210",
+          "label": "1..*"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-213",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-49",
+          "target": "R64xO4apdoj0RO-kDuw0-54",
+          "label": "menggunakan"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-214",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-213",
+          "label": "0..*"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-215",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-213",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-216",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-78",
+          "target": "R64xO4apdoj0RO-kDuw0-93",
+          "label": "dibayar melalui"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-217",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-216",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-218",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-216",
+          "label": "1..*"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-219",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-78",
+          "target": "R64xO4apdoj0RO-kDuw0-71",
+          "label": "dinilai lewat"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-220",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-219",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-221",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-219",
+          "label": "0..1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-222",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-78",
+          "target": "R64xO4apdoj0RO-kDuw0-101",
+          "label": "memiliki progres"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-223",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-222",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-224",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-222",
+          "label": "0..*"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-225",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-78",
+          "target": "R64xO4apdoj0RO-kDuw0-107",
+          "label": "dikemas dengan"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-226",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-225",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-227",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-225",
+          "label": "0..1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-228",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-107",
+          "target": "R64xO4apdoj0RO-kDuw0-113",
+          "label": "berisi"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-229",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-228",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-230",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-228",
+          "label": "1..*"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-231",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-78",
+          "target": "R64xO4apdoj0RO-kDuw0-117",
+          "label": "dikalkulasi"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-232",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-231",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-233",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-231",
+          "label": "0..1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-234",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-117",
+          "target": "R64xO4apdoj0RO-kDuw0-121",
+          "label": "terdiri dari"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-235",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-234",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-236",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-234",
+          "label": "1..*"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-237",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-121",
+          "target": "R64xO4apdoj0RO-kDuw0-54",
+          "label": "kebutuhan atas"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-238",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-237",
+          "label": "0..*"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-239",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-237",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-240",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-78",
+          "target": "R64xO4apdoj0RO-kDuw0-125",
+          "label": "diantar lewat"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-241",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-240",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-242",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-240",
+          "label": "0..1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-243",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-18",
+          "target": "R64xO4apdoj0RO-kDuw0-125",
+          "label": "mengantar"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-244",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-243",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-245",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-243",
+          "label": "0..*"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-246",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-125",
+          "target": "R64xO4apdoj0RO-kDuw0-134",
+          "label": "melacak"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-247",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-246",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-248",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-246",
+          "label": "0..*"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-249",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-125",
+          "target": "R64xO4apdoj0RO-kDuw0-140",
+          "label": "dibuktikan oleh"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-250",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-249",
+          "label": "1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-251",
+          "type": "node",
+          "parent": "R64xO4apdoj0RO-kDuw0-249",
+          "label": "0..1"
+        },
+        {
+          "id": "R64xO4apdoj0RO-kDuw0-252",
+          "type": "node",
+          "parent": "1",
+          "label": "Domain Model PawonSync\nBuyer · Seller · Kurir\n\n■ Identitas & Pengguna\n■ Katalog Menu\n■ Pesanan & Pembayaran\n■ Produksi Dapur\n■ Pengiriman\n■ Notifikasi\n\nTag di header kelas = use case terkait.\n◆ komposisi · ▷ generalisasi",
+          "html": "<b style='font-size:14px'>Domain Model PawonSync</b><br><span style='font-size:10px'>Buyer · Seller · Kurir</span><br><br><span style='color:#6c8ebf'>&#9632;</span> Identitas &amp; Pengguna<br><span style='color:#82b366'>&#9632;</span> Katalog Menu<br><span style='color:#d79b00'>&#9632;</span> Pesanan &amp; Pembayaran<br><span style='color:#d6b656'>&#9632;</span> Produksi Dapur<br><span style='color:#9673a6'>&#9632;</span> Pengiriman<br><span style='color:#b85450'>&#9632;</span> Notifikasi<br><br><span style='font-size:9px'>Tag di header kelas = use case terkait.<br>◆ komposisi · ▷ generalisasi</span>"
+        },
+        {
+          "id": "pawon-v33-OpsiTambahan",
+          "type": "node",
+          "parent": "1",
+          "label": "OpsiTambahan"
+        },
+        {
+          "id": "pawon-v33-ItemOpsiTambahan",
+          "type": "node",
+          "parent": "1",
+          "label": "ItemOpsiTambahan"
+        },
+        {
+          "id": "pawon-v33-rel-1",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-41",
+          "target": "pawon-v33-OpsiTambahan",
+          "label": "1 ke 0..*"
+        },
+        {
+          "id": "pawon-v33-rel-2",
+          "type": "edge",
+          "parent": "1",
+          "source": "R64xO4apdoj0RO-kDuw0-65",
+          "target": "pawon-v33-ItemOpsiTambahan",
+          "label": "1 ke 0..*"
+        },
+        {
+          "id": "pawon-v33-rel-3",
+          "type": "edge",
+          "parent": "1",
+          "source": "pawon-v33-OpsiTambahan",
+          "target": "pawon-v33-ItemOpsiTambahan",
+          "label": "1 ke 0..*"
+        }
+      ]
+    }
+  ]
+}

@@ -303,5 +303,5 @@ git log -1 --format='%h %ci %s'
 
 - `SUPABASE_SERVICE_ROLE_KEY` di `.env` masih key `sb_publishable_...` → upload tidak akan pernah berhasil.
 - Bucket `pawonsync` belum ada → error `Bucket not found` saat upload.
-- Database Supabase yang sudah berisi data **jangan** di-`migrate:fresh`; gunakan `php artisan migrate --seed`.
+- Pada database bersama gunakan `php artisan migrate` lalu `php artisan db:seed --class=DemoSeeder` untuk persiapan demo.
 - Host pooler: port `5432`, user `postgres.<project-ref>`, `DB_SSLMODE=require`.

@@ -91,5 +91,22 @@
                 <p class="text-caption text-muted">Belum ada data kapasitas. Kapasitas terbentuk otomatis saat buyer checkout.</p>
             @endforelse
         </section>
+
+        @if ($harian)
+            <section class="space-y-2 surface px-4 py-3.5">
+                <p class="text-[15px] font-semibold text-ink">Jadwal {{ $harian['tanggal']->locale('id')->translatedFormat('j F Y') }}</p>
+                @forelse ($harian['orders'] as $pesananHarian)
+                    <div class="flex items-center justify-between text-[13px]">
+                        <span class="text-ink">{{ $pesananHarian->judul() }} · {{ substr((string) $pesananHarian->waktu_acara, 0, 5) }}</span>
+                        <span class="text-muted">{{ $pesananHarian->jumlah_porsi }} porsi · {{ $pesananHarian->pengiriman?->status?->value ?? 'belum dikirim' }}</span>
+                    </div>
+                @empty
+                    <p class="text-caption text-muted">Tidak ada jadwal katering.</p>
+                @endforelse
+                @if ($harian['kapasitas'])
+                    <p class="text-caption text-muted">Sisa kapasitas: {{ $harian['kapasitas']->sisa() }} porsi</p>
+                @endif
+            </section>
+        @endif
     </main>
 @endsection

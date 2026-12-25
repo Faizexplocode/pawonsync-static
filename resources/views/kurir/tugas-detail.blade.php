@@ -46,6 +46,22 @@
             </div>
         </section>
 
+        <section class="space-y-2 surface px-4 py-3.5">
+            <p class="text-[15px] font-semibold text-ink">Item pesanan</p>
+            @foreach ($items as $item)
+                <div class="flex items-center justify-between text-[13px]">
+                    <span class="text-ink">{{ $item->menu?->nama ?? 'Menu' }}</span>
+                    <span class="font-semibold text-ink">{{ $item->qty }} porsi</span>
+                </div>
+            @endforeach
+            <div class="flex items-center justify-between border-t border-line pt-2 text-[13px]">
+                <span class="text-muted">Packaging checklist</span>
+                <span @class(['font-semibold', 'text-forest' => $packaging?->selesai, 'text-amber' => ! $packaging?->selesai])>
+                    {{ $packaging ? $packaging->jumlah_box.' box · '.($packaging->selesai ? 'Lengkap' : 'Belum lengkap') : 'Belum dicek seller' }}
+                </span>
+            </div>
+        </section>
+
         <section class="space-y-1.5 surface px-4 py-3.5">
             <p class="text-caption font-medium text-muted">Catatan khusus</p>
             <p class="text-[13px] text-ink">Hubungi seller sebelum berangkat dan pastikan semua box sudah dicek sesuai jumlah pesanan.</p>

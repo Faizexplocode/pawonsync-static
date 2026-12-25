@@ -2,6 +2,7 @@
     'alamat',
     'lacak' => true,
     'lokasiUrl' => null,
+    'pantauUrl' => null,
     'awal' => null,
     'tinggi' => 'h-[320px]',
 ])
@@ -12,6 +13,7 @@
     - Posisi kurir diambil dari GPS perangkat (watchPosition) secara realtime.
     - Rute dan estimasi waktu dihitung lewat OSRM.
     - Jika lokasiUrl diisi, posisi dikirim ke server setiap ~15 detik.
+    - Jika pantauUrl diisi (sisi buyer, BUC-4), posisi kurir dan ETA diambil dari server tiap 1 menit.
     Elemen mana pun di halaman dengan data-peta="jarak|eta|status" ikut diperbarui.
 --}}
 
@@ -87,6 +89,7 @@
     data-alamat="{{ $alamat }}"
     data-lacak="{{ $lacak ? '1' : '0' }}"
     data-lokasi-url="{{ $lokasiUrl }}"
+    data-pantau-url="{{ $pantauUrl }}"
     data-csrf="{{ csrf_token() }}"
     data-awal="{{ $awal ? json_encode($awal) : '' }}">
     <div class="absolute inset-0 z-0" data-peta-kanvas></div>
@@ -310,6 +313,32 @@
                         fitSemua();
                     }
                 });
+
+                const pantauUrl = root.dataset.pantauUrl;
+                if (pantauUrl) {
+                    // BUC-4 loop [Pembaruan tiap 1 menit selama kurir belum tiba]: getCourierLocationEta().
+                    const pantau = async () => {
+                        try {
+                            const res = await fetch(pantauUrl, { headers: { Accept: 'application/json' } });
+                            if (! res.ok) {
+                                return;
+                            }
+                            const data = await res.json();
+                            if (data.latitude !== null && data.longitude !== null) {
+                                perbaruiKurir(data.latitude, data.longitude, 0, false);
+                            }
+                            if (data.eta_menit) {
+                                setTeks('eta', data.eta_menit + ' mnt');
+                            }
+                            if (data.status === 'tiba') {
+                                window.location.reload();
+                            }
+                        } catch (e) {
+                            setTeks('status', 'Gagal memperbarui lokasi kurir');
+                        }
+                    };
+                    setInterval(pantau, 60000);
+                }
 
                 if (root.dataset.lacak !== '1') {
                     return;

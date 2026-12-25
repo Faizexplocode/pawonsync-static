@@ -45,8 +45,11 @@ Minta isi koneksi database untuk `.env` ke Faiz lewat chat pribadi. Repo ini pub
 Sebelum tiap latihan dan sebelum demo, satu orang menjalankan perintah ini. Ia hanya menambah pesanan baru, tidak menghapus apa pun.
 
 ```bash
+php artisan migrate                      # sekali saja setelah menarik revisi diagram
 php artisan db:seed --class=DemoSeeder
 ```
+
+DemoSeeder juga menjalankan `ResepSeeder`, yang menambah standar resep dan stok bahan untuk demo SUC-2 dan SUC-3.
 
 | Pesanan yang muncul | Dipakai untuk | Kondisi awal |
 | --- | --- | --- |
@@ -58,11 +61,11 @@ Akun: `buyer@pawonsync.test`, `seller@pawonsync.test`, `kurir@pawonsync.test`, s
 
 ## Alur per orang
 
-Nomor di kolom kiri mengikuti nomor panah di sequence diagram. Semua controller ada di `app/Http/Controllers/`, dan route ada di `routes/web.php`.
+Nomor di kolom kiri mengikuti nomor panah di sequence diagram. Semua controller ada di `app/Http/Controllers/`, dan route ada di `routes/web.php`. Pemetaan lengkap untuk 18 use case ada di `docs/KONSISTENSI-DIAGRAM.md`.
 
 ### 1. Faiz: BUC-2 Membuat Pesanan
 
-Folder `Buyer/`. Route baris 37–41.
+Folder `Buyer/`.
 
 | Panah di diagram | File:baris |
 | --- | --- |
@@ -73,10 +76,11 @@ Folder `Buyer/`. Route baris 37–41.
 | 2.2.1 buatPesanan | `BuatPesananController.php:22` |
 | 2.2.1.1 simpanPesanan | `BuatPesananController.php:40` |
 | 2.3 halaman pembayaran (B7) | `PembayaranController.php:24` |
-| 3.1.1 prosesPembayaran | `PembayaranController.php:41` |
-| 3.1.1.1 simpanPembayaran | `PembayaranController.php:87` |
-| 3.1.1.2 perbaruiStatusPesanan | `PembayaranController.php:100` |
-| 3.2 konfirmasi pesanan (B8) | `PembayaranController.php:67` |
+| 3.1.1 prosesPembayaranAwal | `PembayaranController.php:41` |
+| 3.1.1.1 simpanPembayaran | `PembayaranController.php:95` |
+| 3.1.1.2 perbaruiStatusPesanan | `PembayaranController.php:108` |
+| 3.1.1.3 kirimNotifikasiPesanan | `PembayaranController.php:66` |
+| 3.2 tampilkanKonfirmasi (B8) | `PembayaranController.php:75` |
 
 - **Jalankan:** Katalog, pilih menu, isi 50 porsi, keranjang, checkout, bayar, halaman konfirmasi.
 - **Kasus gagal:** checkout dengan 250 porsi. Muncul pesan kapasitas dapur tidak cukup.
@@ -84,7 +88,7 @@ Folder `Buyer/`. Route baris 37–41.
 
 ### 2. Dzakan: SUC-1 Dashboard Analytics
 
-Folder `Seller/`. Route baris 65–66.
+Folder `Seller/`.
 
 | Panah di diagram | File:baris |
 | --- | --- |
@@ -94,33 +98,36 @@ Folder `Seller/`. Route baris 65–66.
 | 1.1.1.3 ambilStatistikPenjualan | `DashboardController.php:84` |
 | 1.1.1.4 ambilAntrianHariIni | `DashboardController.php:134` |
 | 1.1.1.5 renderDashboard | `DashboardController.php:35` |
-| 2.1.1 ambilOrderStream | `OrderStreamController.php:21` |
-| 2.1.1.1 ambilDaftarOrderStream | `OrderStreamController.php:39` |
+| 2.1.1 ambilOrderStream | `OrderStreamController.php:28` |
+| 2.1.1.1 ambilDaftarOrderStream | `OrderStreamController.php:46` |
 
 - **Jalankan:** login seller, tunjukkan angka dan grafik, klik "Lihat semua", pindah tab Diproses dan Siap.
 - **Kalau ditanya:** StatistikPenjualan bukan tabel, angkanya dihitung dari pesanan dan ulasan. "Antrian hari ini" menampilkan 4 pesanan aktif terdekat, bukan hanya yang bertanggal hari ini.
 
 ### 3. Akbar: SUC-5 Packaging Checklist
 
-File `Seller/PackagingController.php`. Route baris 69 dan 76–77.
+File `Seller/PackagingController.php` dan `app/Support/PackagingService.php`.
 
 | Panah di diagram | File:baris |
 | --- | --- |
-| 1.1 getDetailPesanan | `PackagingController.php:26` |
-| 2.1.1 getPackagingData | `PackagingController.php:46` |
-| 4.1 simpanChecklist | `PackagingController.php:64` |
-| 4.1.1 getTotalItem | `PackagingController.php:106` |
-| 4.2 save | `PackagingController.php:84` |
-| 4.3 validasi gagal | `PackagingController.php:114` |
+| showChecklist | `PackagingController.php:25` |
+| getPackagingData | `PackagingService.php:27` |
+| savePackaging | `PackagingController.php:43` |
+| updatePackaging | `PackagingService.php:54` |
+| getRequiredQuantities | `PackagingService.php:73` |
+| validatePackaging (alt gagal) | `PackagingService.php:83` |
+| saveChecklist (ItemChecklist) | `PackagingService.php:111` |
+| updateBoxCount | `PackagingService.php:124` |
+| markAsReady | `PackagingService.php:135` |
 
-- **Jalankan:** Pesanan, tab Diproses, Demo Packaging, tombol Packaging.
+- **Jalankan:** Pesanan, tab Diproses, Demo Packaging, tombol Packaging. Centang item pesanan di checklist.
 - **Kasus gagal:** centang "Packing selesai" saat masih 30 box, lalu simpan. Muncul "Box belum lengkap".
 - **Kasus berhasil:** tekan "Semua 50 kotak sudah dikemas", centang, simpan. Pesanan jadi siap kirim.
-- **Kalau ditanya:** menyimpan tanpa centang tetap diterima sebagai progres. Diagram tidak menggambarkan kasus ini.
+- **Kalau ditanya:** PackagingBatch di diagram adalah `PackagingChecklist` di domain model. Item yang dicentang disimpan di `ItemChecklist`.
 
 ### 4. Fabian: KUC-2 Departure Gate
 
-File `Kurir/DepartureGateController.php`. Route baris 102–103.
+File `Kurir/DepartureGateController.php`.
 
 | Panah di diagram | File:baris |
 | --- | --- |
@@ -137,25 +144,26 @@ File `Kurir/DepartureGateController.php`. Route baris 102–103.
 
 ### 5. Iqbal: BUC-5 Konfirmasi Pesanan Tiba
 
-File `Buyer/KonfirmasiPengirimanController.php`. Route baris 49–50.
+File `Buyer/BuyerDeliveryConfirmationController.php`.
 
 | Panah di diagram | File:baris |
 | --- | --- |
-| 3 TampilkanBuktiPengiriman | `KonfirmasiPengirimanController.php:24` |
-| 4–7 cek order, 404 kalau belum delivered | `KonfirmasiPengirimanController.php:64` |
-| 18 KonfirmasiKedatanganPesanan | `KonfirmasiPengirimanController.php:41` |
+| GET /buyer/orders/{order}/delivery → showDeliveryProof | `BuyerDeliveryConfirmationController.php:27` |
+| cek order, 404 kalau belum delivered | `BuyerDeliveryConfirmationController.php:66` |
+| POST /buyer/orders/{order}/confirm → confirmOrderArrival | `BuyerDeliveryConfirmationController.php:44` |
+| tampilkan pesanan selesai, arahkan ke Beri Ulasan | redirect ke `buyer.ulasan` |
 
-- **Jalankan:** login buyer, Pesanan, Demo Tiba, "Konfirmasi Penerimaan", lalu "Konfirmasi Diterima".
-- **Kasus gagal:** buka pesanan Demo Departure, tambahkan `/pengiriman` di ujung URL. Hasilnya 404 karena kurir belum tiba, baik sebelum maupun sesudah giliran Fabian.
-- **Kalau ditanya:** BuktiPengiriman dan FotoBuktiPengiriman disimpan di satu tabel. Jumlah box diambil dari pesanan. Foto di data demo adalah gambar contoh, bukan foto serah terima asli. Daftar "Periksa kondisi pesanan" masih tampilan tetap.
+- **Jalankan:** login buyer, Pesanan, Demo Tiba, "Konfirmasi Penerimaan", lalu "Konfirmasi Diterima". Halaman langsung pindah ke "Beri Ulasan" (BUC-6). Isi rating, pilih "Tepat waktu", unggah foto, dan centang "Sembunyikan namaku".
+- **Kasus gagal:** buka pesanan Demo Departure, ganti ujung URL menjadi `/delivery`. Hasilnya 404 karena kurir belum tiba.
+- **Kalau ditanya:** alt "komplain" ada di tautan "Ajukan komplain ke seller". Foto di data demo adalah gambar contoh, bukan foto serah terima asli.
 
 ## Pertanyaan yang mungkin muncul
 
 **Kenapa controller memanggil controller lain (BUC-2)?** Supaya sama dengan sequence diagram. Di proyek Laravel pada umumnya, bagian itu ditaruh di service class.
 
-**Kenapa nama method pakai bahasa campur?** Nama method mengikuti pesan yang tertulis di diagram masing-masing.
+**Kenapa nama method pakai bahasa campur?** Nama method mengikuti pesan yang tertulis di sequence diagram masing-masing. Nama entity selalu mengikuti domain model, jadi `Order` di diagram adalah `Pesanan` di kode. Tabel padanannya ada di `docs/KONSISTENSI-DIAGRAM.md`.
 
-**Kenapa controller lain masih gabungan (BuyerController, SellerController, KurirController)?** Yang sudah dipisah sesuai diagram baru lima use case demo. Sisanya belum.
+**Kenapa masih ada BuyerController dan SellerController?** Semua 18 use case sudah punya controller sendiri sesuai diagram. Dua controller itu hanya berisi halaman di luar use case: keranjang, profil, keuangan, promosi, dan pengaturan.
 
 **Di mana keamanannya?** Route dikunci per peran dengan middleware `role`. Controller yang membuka data milik seseorang juga mengecek kepemilikannya, dan menolak dengan 403.
 

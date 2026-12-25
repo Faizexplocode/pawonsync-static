@@ -3,7 +3,7 @@
 @section('title', 'Katalog Menu')
 
 @php
-    $urutLabel = ['populer' => 'Terpopuler', 'murah' => 'Termurah', 'mahal' => 'Termahal'][$urut] ?? 'Terpopuler';
+    $urutLabel = ['populer' => 'Terbaru', 'murah' => 'Termurah', 'mahal' => 'Termahal'][$urut] ?? 'Terbaru';
 @endphp
 
 @section('content')
